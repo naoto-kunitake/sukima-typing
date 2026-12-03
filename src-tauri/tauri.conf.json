@@ -17,7 +17,10 @@
         "width": 480,
         "height": 180,
         "center": true,
-        "resizable": false
+        "resizable": false,
+        "visible": false,
+        "decorations": false,
+        "alwaysOnTop": true
       }
     ],
     "security": {
