@@ -22,3 +22,12 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local overrides
+lefthook-local.yml
+.claude/settings.local.json
+.claude/review-stamp*
+
+# dotenv environment variable files
+.env
+.env.*
