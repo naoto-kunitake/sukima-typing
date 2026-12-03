@@ -41,6 +41,11 @@ pub fn run() {
             app.global_shortcut().register(shortcut)?;
             Ok(())
         })
+        .on_window_event(|window, event| {
+            if let tauri::WindowEvent::Focused(false) = event {
+                let _ = window.hide();
+            }
+        })
         .invoke_handler(tauri::generate_handler![hide_window])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
