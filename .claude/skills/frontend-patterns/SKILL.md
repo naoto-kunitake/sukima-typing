@@ -1,11 +1,12 @@
 ---
 name: frontend-patterns
-description: 画面の組み立て、キー入力の扱い、スタイル (CSSとトークン)、アクセシビリティの規約。画面を作る・直す・レビューするときの判断基準。
-when_to_use: index.htmlやsrc/のTypeScript・CSSを書く・編集する・レビューするとき。キー入力の処理を足すとき、CSSに生の値を書きたくなったとき、新しい表示要素を足すとき。
+description: 画面の組み立て、キー入力の扱い、スタイル (CSSとトークン)、CSP、アクセシビリティの規約。画面を作る・直す・レビューするときの判断基準。
+when_to_use: index.htmlやsrc/のTypeScript・CSSを書く・編集する・レビューするとき。キー入力の処理を足すとき、CSSに生の値を書きたくなったとき、新しい表示要素を足すとき。CSPや、画面の読み込み・通信に関わる設定を変えるとき。
 paths:
   - "index.html"
   - "src/**/*.ts"
   - "src/**/*.css"
+  - "src-tauri/tauri.conf.json"
 ---
 
 # frontend-patterns
@@ -39,6 +40,12 @@ paths:
 
 - 配置に関わる変更をしたら、要素の位置と大きさを数値で確かめる。型チェックとテストは、画面の外にはみ出していても通る
 - 確かめ方: 一時的に`getBoundingClientRect`の値を出して、ウィンドウの幅に収まっているか、打つ位置が中央にあるかを見る。確かめたら出力の処理を消す
+
+## CSP
+
+- 画面が読み込めるのは、アプリ自身のファイルだけ。外部への通信は`tauri.conf.json`のCSPが止める。機能のために緩めない
+- `style`属性と`setAttribute('style', ...)`を書かない。CSPが止める。見た目の切り替えはクラスで行う
+- CSPはビルドしたアプリにだけ効く。開発モードの画面はViteが配るので、CSPが付かない。画面の読み込みや通信に関わる変更は、`pnpm tauri build --debug --bundles app`で作ったアプリで確かめる
 
 ## アクセシビリティ
 
