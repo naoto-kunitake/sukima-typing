@@ -1,8 +1,11 @@
 :root {
   --color-background: #1e1e1e;
   --color-text: #dadada;
+  --color-text-done: #8a8a8a;
+  --color-miss: #ff7b72;
   --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
   --font-size-typing: 22px;
+  --cursor-line-width: 2px;
 
   color: var(--color-text);
   background: var(--color-background);
@@ -14,9 +17,37 @@ body {
   margin: 0;
   height: 100vh;
   display: grid;
-  place-items: center;
+  /* 幅を指定しないと、列が中身の文字数に合わせて広がり、行がウィンドウからはみ出す */
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
   overflow: hidden;
   -webkit-user-select: none;
   user-select: none;
   cursor: default;
+}
+
+.line {
+  display: flex;
+  white-space: pre;
+}
+
+.done,
+.ahead {
+  flex: 1 1 0;
+  overflow: hidden;
+}
+
+.done {
+  display: flex;
+  justify-content: flex-end;
+  color: var(--color-text-done);
+}
+
+.cursor {
+  border-bottom: var(--cursor-line-width) solid var(--color-text);
+}
+
+.cursor.missed {
+  color: var(--color-miss);
+  border-bottom: var(--cursor-line-width) dashed var(--color-miss);
 }
