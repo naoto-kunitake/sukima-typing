@@ -18,6 +18,8 @@
     "format-check": "prettier --check .",
     "format-check-rust": "cargo fmt --manifest-path src-tauri/Cargo.toml --check",
     "type-check": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "prepare": "lefthook install",
     "tauri": "tauri"
   },
@@ -32,7 +34,8 @@
     "prettier": "3.9.10",
     "typescript": "6.0.3",
     "typescript-eslint": "8.71.2",
-    "vite": "8.4.1"
+    "vite": "8.4.1",
+    "vitest": "5.0.5"
   },
   "dependencies": {
     "@tauri-apps/api": "2.13.0"
