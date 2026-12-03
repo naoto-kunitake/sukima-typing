@@ -1,0 +1,25 @@
+# ESLintとPrettierは同じファイルを書き換えるので、並列にせず、順に走らせる
+pre-commit:
+  commands:
+    eslint:
+      priority: 1
+      glob: '*.{js,ts}'
+      run: pnpm eslint --fix --max-warnings 0 {staged_files}
+      stage_fixed: true
+    prettier:
+      priority: 2
+      glob: '*.{js,ts,json,css,yml,yaml,html}'
+      run: pnpm prettier --write {staged_files}
+      stage_fixed: true
+    rustfmt:
+      priority: 3
+      glob: '*.rs'
+      run: cargo fmt --manifest-path src-tauri/Cargo.toml
+      stage_fixed: true
+
+pre-push:
+  commands:
+    type-check:
+      run: pnpm type-check
+    clippy:
+      run: pnpm lint-rust

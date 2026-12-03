@@ -26,7 +26,7 @@ paths:
 - 識別子は英語。日本語の概念との対応はCLAUDE.mdの用語表に従い、同じ概念に別の英語を使わない
 - 真偽値は`is` `has` `can`で始める (TypeScript) / `is_` `has_`で始める (Rust)。関数は動詞で始める (`createSession`, `close_window`)
 - `UPPER_SNAKE`は本当の定数 (単語のリスト、上限値) だけ
-- 略語 (`btn` `cfg` `idx`) とローマ字 (`sukima`) を識別子に使わない。ファイル名は`project-structure`に従う
+- 略語 (`btn` `cfg` `idx`) とローマ字 (`uchi`) を識別子に使わない。製品名 (`sukima_typing`) は除く。ファイル名は`project-structure`に従う
 
 ## コメント
 
@@ -47,7 +47,7 @@ paths:
 
 - `any`を使わない。外部からの入力は`unknown`で受けて絞り込む
 - `as`を使わない。型が合わないときは型か設計を直す
-- `!` (非null断言) は、`index.html`に必ずある要素を起動時に取る箇所だけ。それ以外では使わない
+- `!` (非null断言) を使わない。`index.html`に必ずある要素を起動時に取るときは、見つからなければ`throw`する関数で受ける
 - 名前つきexportだけ。`export default`と`export *`を使わない
 - 取りえない組み合わせを型で表せないようにする。矛盾しうる真偽値の並びではなく判別ユニオンにする
 

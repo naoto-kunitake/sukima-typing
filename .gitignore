@@ -22,3 +22,6 @@ dist-ssr
 # dotenv environment variable files
 .env
 .env.*
+
+# Local overrides
+lefthook-local.yml
