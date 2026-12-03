@@ -34,7 +34,6 @@ if [[ -z "$BODY" ]]; then
 fi
 
 MISSING=()
-# チェックリストはオーナーが実機で確かめることがあるときだけ (なければ見出しごと省く)
 for section in "目的" "変更"; do
   if ! grep -qE "^##[[:space:]]+${section}[[:space:]]*$" <<< "$BODY"; then
     MISSING+=("## ${section}")
