@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+dist
+src-tauri/target
+src-tauri/gen
+# 文書は手で整える (日本語の表や箇条書きを Prettier が崩す)
+*.md
