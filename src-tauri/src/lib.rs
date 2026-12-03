@@ -12,6 +12,15 @@ fn show_window(app: &tauri::AppHandle) {
     let _ = window.set_focus();
 }
 
+#[tauri::command]
+fn hide_window(app: tauri::AppHandle, window: tauri::WebviewWindow) {
+    // 隠すのに失敗しても、入力は受け付け続ける。もう一度Escを押せば、もう一度試せる
+    let _ = window.hide();
+    // アプリごと隠すと、macOSが直前に使っていたアプリを前面に戻し、キー入力がそこへ届く
+    #[cfg(target_os = "macos")]
+    let _ = app.hide();
+}
+
 pub fn run() {
     let shortcut = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::Space);
 
@@ -32,6 +41,7 @@ pub fn run() {
             app.global_shortcut().register(shortcut)?;
             Ok(())
         })
+        .invoke_handler(tauri::generate_handler![hide_window])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
