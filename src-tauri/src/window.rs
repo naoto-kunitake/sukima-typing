@@ -9,9 +9,7 @@ pub const SETTINGS_WINDOW: &str = "settings";
 
 /// 画面側は、Rust側からのイベントを受ける機能を許可されていない。閉じたことは、この名前のDOMのイベントで伝える
 const HIDDEN_SCRIPT: &str = "window.dispatchEvent(new Event('sukima:hidden'))";
-/// 開いたことを、タイピングのウィンドウへ伝える
 const SHOWN_SCRIPT: &str = "window.dispatchEvent(new Event('sukima:shown'))";
-/// 設定が変わったことを、開いたままのタイピングのウィンドウへ伝える
 const SETTINGS_SCRIPT: &str = "window.dispatchEvent(new Event('sukima:settings'))";
 
 fn target_monitor(app: &tauri::AppHandle, display: Display) -> Option<tauri::Monitor> {
@@ -80,7 +78,6 @@ pub fn place_main_window(app: &tauri::AppHandle, settings: &Settings) {
     let _ = window.set_position(PhysicalPosition::new(x, y));
 }
 
-/// Dockに出すかどうかを切り替える。出さないときは、補助のアプリとして動かす
 pub fn apply_dock_icon(app: &tauri::AppHandle, settings: &Settings) {
     #[cfg(target_os = "macos")]
     {
@@ -122,7 +119,6 @@ pub fn show_settings_window(app: &tauri::AppHandle) {
     let _ = window.set_focus();
 }
 
-/// 利用者が動かした後の位置を覚える。動かしていなければ何もしない
 fn remember_position(app: &tauri::AppHandle, window: &tauri::WebviewWindow) {
     let origin = app
         .state::<AppState>()

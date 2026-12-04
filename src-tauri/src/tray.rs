@@ -66,7 +66,6 @@ pub fn build(app: &tauri::App, settings: &Settings) -> tauri::Result<MenuItems> 
     })
 }
 
-/// メニューの項目の名前と、設定画面のウィンドウの題を、選ばれた言語にする
 pub fn apply_language(app: &tauri::AppHandle, settings: &Settings) {
     let language = settings.language;
     if let Some(window) = app.get_webview_window(SETTINGS_WINDOW) {
