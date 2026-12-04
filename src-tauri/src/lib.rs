@@ -1,4 +1,5 @@
 mod commands;
+mod login_item;
 mod placement;
 mod settings;
 mod system;
@@ -37,6 +38,26 @@ fn store_settings(app: &tauri::AppHandle, next: &Settings) -> Result<(), String>
         *current = next.clone();
     }
     Ok(())
+}
+
+fn apply_login_item(app: &tauri::AppHandle, settings: &Settings) -> Result<(), String> {
+    let executable = std::env::current_exe().map_err(|error| error.to_string())?;
+    // 開発用の起動で定義に触れると、置かれたアプリのための定義を、開発用の場所で上書きしたり消したりする
+    if !login_item::is_installed(&executable) {
+        return Ok(());
+    }
+    let agents = app
+        .path()
+        .home_dir()
+        .map_err(|error| error.to_string())?
+        .join("Library/LaunchAgents");
+    login_item::apply(
+        &agents,
+        &app.config().identifier,
+        &executable,
+        settings.launch_at_login,
+    )
+    .map_err(|error| error.to_string())
 }
 
 fn handle_shortcut(app: &tauri::AppHandle) {
@@ -82,6 +103,11 @@ pub fn run() {
             tray::apply_language(handle, &loaded);
             tray::apply_icon(handle, &loaded);
             window::apply_dock_icon(handle, &loaded);
+            // アプリを別の場所へ移した後も、定義が今の場所を指すように、起動のたびに書き直す。書けなくても、起動は続ける。
+            // オフのときは触らない。設定のファイルを読めずに既定で始めたときに、利用者が置いた定義を消さないため
+            if loaded.launch_at_login {
+                let _ = apply_login_item(handle, &loaded);
+            }
             // ホットキーがないと、ウィンドウを開く手段がメニューバーだけになる。別のホットキーを選べる画面を出す
             if !is_registered {
                 window::show_settings_window(handle);
