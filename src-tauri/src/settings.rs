@@ -267,10 +267,17 @@ pub fn load(path: &Path, first_language: Language) -> Settings {
         language: first_language,
         ..Settings::default()
     };
-    let Ok(text) = fs::read_to_string(path) else {
-        return fallback;
+    let text = match fs::read_to_string(path) {
+        Ok(text) => text,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return fallback,
+        // 文字として読めないファイルも、中身があるので残す
+        Err(_) => {
+            keep_unreadable(path);
+            return fallback;
+        }
     };
     let Ok(mut value) = serde_json::from_str::<serde_json::Value>(&text) else {
+        keep_unreadable(path);
         return fallback;
     };
     if let Some(object) = value.as_object_mut()
@@ -279,9 +286,18 @@ pub fn load(path: &Path, first_language: Language) -> Settings {
     {
         object.insert("language".to_string(), language);
     }
-    serde_json::from_value::<Settings>(value)
-        .map(Settings::normalized)
-        .unwrap_or(fallback)
+    match serde_json::from_value::<Settings>(value) {
+        Ok(settings) => settings.normalized(),
+        Err(_) => {
+            keep_unreadable(path);
+            fallback
+        }
+    }
+}
+
+fn keep_unreadable(path: &Path) {
+    // 既定の設定で始めると、次の保存で元のファイルが上書きされる。手で直せるように、別の名前で残す
+    let _ = fs::copy(path, path.with_extension("json.bak"));
 }
 
 pub fn save(path: &Path, settings: &Settings) -> io::Result<()> {
@@ -453,7 +469,38 @@ mod tests {
 
         let loaded = load(&path, Language::En);
         let _ = fs::remove_file(&path);
+        let _ = fs::remove_file(path.with_extension("json.bak"));
 
         assert_eq!(loaded, Settings::default());
+    }
+
+    #[test]
+    fn 文字として読めない設定ファイルも別の名前で残す() {
+        let path =
+            std::env::temp_dir().join(format!("sukima-typing-bytes-{}.json", std::process::id()));
+        let backup = path.with_extension("json.bak");
+        fs::write(&path, [0xff, 0xfe, 0x00]).unwrap();
+
+        load(&path, Language::En);
+        let kept = fs::read(&backup).ok();
+        let _ = fs::remove_file(&path);
+        let _ = fs::remove_file(&backup);
+
+        assert_eq!(kept, Some(vec![0xff, 0xfe, 0x00]));
+    }
+
+    #[test]
+    fn 読めない設定ファイルは別の名前で残す() {
+        let path =
+            std::env::temp_dir().join(format!("sukima-typing-kept-{}.json", std::process::id()));
+        let backup = path.with_extension("json.bak");
+        fs::write(&path, r#"{"theme":"unknown"}"#).unwrap();
+
+        load(&path, Language::En);
+        let kept = fs::read_to_string(&backup).ok();
+        let _ = fs::remove_file(&path);
+        let _ = fs::remove_file(&backup);
+
+        assert_eq!(kept.as_deref(), Some(r#"{"theme":"unknown"}"#));
     }
 }
