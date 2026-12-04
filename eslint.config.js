@@ -101,6 +101,14 @@ export default tseslint.config(
     },
   },
 
+  // 単語のリストはデータの表で、責務の境界で分けるものではない
+  {
+    files: ['src/words.ts'],
+    rules: {
+      'max-lines': 'off',
+    },
+  },
+
   // 設定ファイルは、道具が default export を求める
   {
     files: ['*.config.{js,ts}'],

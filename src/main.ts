@@ -2,57 +2,67 @@ import './styles.css';
 
 import { invoke } from '@tauri-apps/api/core';
 
-import { charFromKey, createSession, press } from './typing';
-import { WORDS } from './words';
+import { DEFAULT_SETTINGS, type Settings } from './settings-model';
+import { createTypingView } from './typing-view';
 
-function getElement(id: string): HTMLElement {
-  const element = document.getElementById(id);
-  if (element === null) {
-    throw new Error(`#${id} is missing in index.html`);
-  }
-  return element;
+const RESTART_KEYS = { tab: 'Tab', enter: 'Enter', off: undefined };
+
+const view = createTypingView(document.body, DEFAULT_SETTINGS);
+let settings = DEFAULT_SETTINGS;
+
+function logError(error: unknown): void {
+  console.error(error);
 }
 
-const doneElement = getElement('done');
-const cursorElement = getElement('cursor');
-const aheadElement = getElement('ahead');
-
-let session = createSession(WORDS);
-
-function render(): void {
-  doneElement.textContent = session.done;
-  cursorElement.textContent = session.ahead.charAt(0);
-  cursorElement.classList.toggle('missed', session.missed);
-  aheadElement.textContent = session.ahead.slice(1);
-}
-
-function hideWindow(): void {
-  invoke('hide_window').catch((error: unknown) => {
-    console.error(error);
-  });
+function refreshSettings(): void {
+  invoke<Settings>('get_settings')
+    .then((loaded) => {
+      settings = loaded;
+      view.applySettings(loaded);
+    })
+    .catch(logError);
 }
 
 window.addEventListener('keydown', (event) => {
-  if (event.metaKey || event.ctrlKey || event.altKey) return;
-  // 長押しの連続入力を受けると、同じ文字が続く箇所を勝手に通り過ぎ、その先でミスの表示が点滅する
-  if (event.repeat) return;
-
-  if (event.key === 'Escape') {
+  const hasCommandModifier = event.metaKey || event.ctrlKey || event.altKey;
+  if (event.metaKey && event.key === ',' && !event.ctrlKey && !event.altKey) {
     event.preventDefault();
-    hideWindow();
+    invoke('open_settings').catch(logError);
     return;
   }
-
-  const char = charFromKey(event.key, event.code);
-  if (char === undefined) return;
-  event.preventDefault();
-  session = press(session, char, WORDS);
-  render();
+  if (event.key === 'Escape' && !hasCommandModifier) {
+    event.preventDefault();
+    invoke('hide_window').catch(logError);
+    return;
+  }
+  if (event.key === RESTART_KEYS[settings.restartKey] && !hasCommandModifier) {
+    event.preventDefault();
+    view.restart();
+    return;
+  }
+  if (view.pressKey(event)) event.preventDefault();
 });
 
-window.addEventListener('blur', () => {
-  session = createSession(WORDS);
-  render();
+window.addEventListener('mousedown', () => {
+  invoke('start_drag').catch(logError);
 });
 
-render();
+// Rust側が、ウィンドウを閉じたときに出すイベント。次に開いた時点で、新しい内容が出ている状態にする
+window.addEventListener('sukima:hidden', () => {
+  if (settings.keepSession) {
+    view.resetCounts();
+  } else {
+    view.restart();
+  }
+});
+
+// Rust側が、ウィンドウを開いたときに出すイベント
+window.addEventListener('sukima:shown', view.appear);
+
+// Rust側が、設定が保存されたときに出すイベント。開いたままでも、変更をその場で反映する
+window.addEventListener('sukima:settings', refreshSettings);
+
+// ドラッグした位置のように、画面を経ずに変わる設定もある。開かれるたびに読み直す
+window.addEventListener('focus', refreshSettings);
+
+refreshSettings();

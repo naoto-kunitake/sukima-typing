@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest';
+
+import { formatModifiers, formatShortcut, shortcutFromKey } from './settings-model';
+
+const NO_MODIFIERS = { ctrlKey: false, altKey: false, shiftKey: false, metaKey: false };
+
+describe('shortcutFromKey', () => {
+  it('修飾キーとキーを、決まった順に並べる', () => {
+    const shortcut = shortcutFromKey({ ...NO_MODIFIERS, code: 'Space', ctrlKey: true, altKey: true });
+
+    expect(shortcut).toBe('Control+Alt+Space');
+  });
+
+  it('Commandとの組み合わせを受ける', () => {
+    const shortcut = shortcutFromKey({ ...NO_MODIFIERS, code: 'KeyK', metaKey: true, shiftKey: true });
+
+    expect(shortcut).toBe('Shift+Super+KeyK');
+  });
+
+  it('修飾キーなしの組み合わせは受けない', () => {
+    expect(shortcutFromKey({ ...NO_MODIFIERS, code: 'KeyA' })).toBeUndefined();
+  });
+
+  it('Shiftだけの組み合わせは受けない', () => {
+    expect(shortcutFromKey({ ...NO_MODIFIERS, code: 'KeyA', shiftKey: true })).toBeUndefined();
+  });
+
+  it('修飾キーだけを押した状態は受けない', () => {
+    expect(shortcutFromKey({ ...NO_MODIFIERS, code: 'ControlLeft', ctrlKey: true })).toBeUndefined();
+  });
+});
+
+describe('formatShortcut', () => {
+  it('修飾キーを記号にする', () => {
+    expect(formatShortcut('Control+Alt+Space')).toBe('⌃⌥Space');
+  });
+
+  it('文字と数字のキーは、その文字だけを出す', () => {
+    expect(formatShortcut('Shift+Super+KeyK')).toBe('⇧⌘K');
+    expect(formatShortcut('Control+Digit1')).toBe('⌃1');
+  });
+
+  it('ファンクションキーはそのまま出す', () => {
+    expect(formatShortcut('Alt+F5')).toBe('⌥F5');
+  });
+});
+
+describe('formatModifiers', () => {
+  it('押している修飾キーを、決まった順の記号にする', () => {
+    expect(formatModifiers({ ...NO_MODIFIERS, metaKey: true, ctrlKey: true })).toBe('⌃⌘');
+  });
+
+  it('修飾キーを押していないときは空になる', () => {
+    expect(formatModifiers(NO_MODIFIERS)).toBe('');
+  });
+});

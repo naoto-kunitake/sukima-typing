@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { charFromKey, createSession, press } from './typing';
+import { charFromKey, createSession, plainRules, press, resetCounts, type Rules, stats, visibleAhead } from './typing';
 
 const WORDS = ['alpha', 'beta', 'gamma'];
 
@@ -17,29 +17,29 @@ function sequence(): () => number {
 
 function typeAll(text: string, words: readonly string[]) {
   const random = sequence();
-  let session = createSession(words, random);
+  let session = createSession(plainRules(words), random);
   for (const char of text) {
-    session = press(session, char, words, random);
+    session = press(session, char, plainRules(words), random);
   }
   return session;
 }
 
 describe('createSession', () => {
   it('リストの単語を、スペースで区切って並べる', () => {
-    const session = createSession(WORDS, sequence());
+    const session = createSession(plainRules(WORDS), sequence());
 
     const words = session.ahead.trimEnd().split(' ');
     expect(words.every((word) => WORDS.includes(word))).toBe(true);
   });
 
   it('最後の単語の後にもスペースを置く', () => {
-    const session = createSession(WORDS, sequence());
+    const session = createSession(plainRules(WORDS), sequence());
 
     expect(session.ahead.endsWith(' ')).toBe(true);
   });
 
   it('何も打っていない状態で始まる', () => {
-    const session = createSession(WORDS, sequence());
+    const session = createSession(plainRules(WORDS), sequence());
 
     expect(session.done).toBe('');
     expect(session.missed).toBe(false);
@@ -48,26 +48,26 @@ describe('createSession', () => {
   it('同じ単語を続けて並べない', () => {
     // 乱数が常に同じ値でも続かないことを見る。直前の単語を除く処理がなければ、同じ単語が並び続ける
     const alwaysFirst = () => 0;
-    const words = createSession(WORDS, alwaysFirst).ahead.trim().split(' ');
+    const words = createSession(plainRules(WORDS), alwaysFirst).ahead.trim().split(' ');
 
     const repeated = words.filter((word, index) => word === words[index - 1]);
     expect(repeated).toEqual([]);
   });
 
   it('単語が1つだけでも並べられる', () => {
-    const session = createSession(['solo'], sequence());
+    const session = createSession(plainRules(['solo']), sequence());
 
     expect(session.ahead.startsWith('solo solo ')).toBe(true);
   });
 
   it('全部同じ単語でも並べられる', () => {
-    const session = createSession(['same', 'same'], sequence());
+    const session = createSession(plainRules(['same', 'same']), sequence());
 
     expect(session.ahead.startsWith('same same ')).toBe(true);
   });
 
   it('単語が1つもないときは例外を投げる', () => {
-    expect(() => createSession([], sequence())).toThrow();
+    expect(() => createSession(plainRules([]), sequence())).toThrow();
   });
 });
 
@@ -102,10 +102,10 @@ describe('press', () => {
 
   it('打ち続けても、これから打つ部分が尽きない', () => {
     const random = sequence();
-    let session = createSession(WORDS, random);
+    let session = createSession(plainRules(WORDS), random);
     let shortest = session.ahead.length;
     for (let count = 0; count < 1000; count += 1) {
-      session = press(session, session.ahead.charAt(0), WORDS, random);
+      session = press(session, session.ahead.charAt(0), plainRules(WORDS), random);
       shortest = Math.min(shortest, session.ahead.length);
     }
 
@@ -114,10 +114,10 @@ describe('press', () => {
 
   it('打ち続けても、打った部分が伸び続けない', () => {
     const random = sequence();
-    let session = createSession(WORDS, random);
+    let session = createSession(plainRules(WORDS), random);
     const lengths: number[] = [];
     for (let count = 1; count <= 1000; count += 1) {
-      session = press(session, session.ahead.charAt(0), WORDS, random);
+      session = press(session, session.ahead.charAt(0), plainRules(WORDS), random);
       if (count === 500 || count === 1000) lengths.push(session.done.length);
     }
 
@@ -125,12 +125,183 @@ describe('press', () => {
   });
 
   it('渡した状態を書き換えない', () => {
-    const before = createSession(WORDS, sequence());
+    const before = createSession(plainRules(WORDS), sequence());
     const snapshot = { ...before };
 
-    press(before, 'a', WORDS, sequence());
+    press(before, 'a', plainRules(WORDS), sequence());
 
     expect(before).toEqual(snapshot);
+  });
+});
+
+describe('ミスしても進む設定のpress', () => {
+  const rules: Rules = { ...plainRules(WORDS), advancesOnMiss: true };
+
+  it('違うキーでも打つ位置が進み、ミスになる', () => {
+    const session = press(createSession(rules, sequence()), 'x', rules, sequence());
+
+    expect(session.done).toBe('a');
+    expect(session.missed).toBe(true);
+  });
+
+  it('違うキーは、正しく打った数に数えない', () => {
+    const session = press(createSession(rules, sequence()), 'x', rules, sequence(), 0);
+
+    expect(stats(session, 0).keystrokes).toBe(0);
+    expect(stats(session, 0).accuracy).toBe(0);
+  });
+});
+
+describe('大文字・数字・記号を混ぜる設定', () => {
+  // 0を返す乱数では、どの規則も必ず当たる
+  const always = () => 0;
+
+  it('大文字を混ぜると、単語の先頭が大文字になる', () => {
+    const session = createSession({ ...plainRules(['alpha', 'beta']), capitalRate: 1 }, always);
+
+    expect(session.ahead.startsWith('Alpha Beta ')).toBe(true);
+  });
+
+  it('記号を混ぜると、単語の後に記号が付く', () => {
+    const session = createSession({ ...plainRules(['alpha', 'beta']), symbolRate: 1 }, always);
+
+    expect(session.ahead.startsWith('alpha, beta, ')).toBe(true);
+  });
+
+  it('数字を混ぜると、単語の間に数が入る', () => {
+    const session = createSession({ ...plainRules(['alpha', 'beta']), numberRate: 1 }, always);
+
+    expect(session.ahead.startsWith('0 alpha 0 beta ')).toBe(true);
+  });
+
+  it('どれも混ぜないときは、小文字の単語とスペースだけになる', () => {
+    const session = createSession(plainRules(WORDS), sequence());
+
+    expect(session.ahead).toMatch(/^[a-z ]+$/);
+  });
+});
+
+describe('スペースを打たない設定のpress', () => {
+  const rules: Rules = { ...plainRules(WORDS), skipsSpaces: true };
+
+  it('単語の最後の文字を打つと、スペースを越えて次の単語へ進む', () => {
+    const random = sequence();
+    let session = createSession(rules, random);
+    for (const char of 'alpha') {
+      session = press(session, char, rules, random);
+    }
+
+    expect(session.done).toBe('alpha ');
+  });
+
+  it('スペースを打っても、ミスにならない', () => {
+    const session = press(createSession(rules, sequence()), ' ', rules, sequence(), 0);
+
+    expect(session.missed).toBe(false);
+    expect(stats(session, 0).misses).toBe(0);
+  });
+});
+
+describe('visibleAhead', () => {
+  it('打っている途中の単語を含めて、指定した語数までを返す', () => {
+    expect(visibleAhead('pha beta gamma delta ', 2)).toBe('pha beta');
+  });
+
+  it('1語なら、打っている途中の単語だけを返す', () => {
+    expect(visibleAhead('pha beta gamma ', 1)).toBe('pha');
+  });
+
+  it('単語を打ち終えた直後 (先頭がスペース) でも、次の単語を返す', () => {
+    expect(visibleAhead(' beta gamma ', 1)).toBe(' beta');
+  });
+
+  it('語数が足りないときは、全部を返す', () => {
+    expect(visibleAhead('pha beta ', 5)).toBe('pha beta ');
+  });
+});
+
+describe('resetCounts', () => {
+  it('並んだ単語を残して、打数を0に戻す', () => {
+    const session = typeAll('alx', WORDS);
+
+    const reset = resetCounts(session);
+
+    expect(reset.done).toBe('al');
+    expect(reset.ahead).toBe(session.ahead);
+    expect(stats(reset, 0).keystrokes).toBe(0);
+    expect(reset.missed).toBe(false);
+  });
+});
+
+describe('stats', () => {
+  it('正しく打った数を数える', () => {
+    const session = typeAll('alx', WORDS);
+
+    expect(stats(session, 0).keystrokes).toBe(2);
+  });
+
+  it('正しく打った割合を百分率で出す', () => {
+    const session = typeAll('alxx', WORDS);
+
+    expect(stats(session, 0).accuracy).toBe(50);
+  });
+
+  it('まだ打っていないときは、正確さを出さない', () => {
+    const session = createSession(plainRules(WORDS), sequence());
+
+    expect(stats(session, 0).accuracy).toBeUndefined();
+  });
+
+  it('5文字を1語として、1分あたりの語数を出す', () => {
+    const random = sequence();
+    let session = createSession(plainRules(WORDS), random);
+    for (const char of 'alpha gamma') {
+      session = press(session, char, plainRules(WORDS), random, 1000);
+    }
+
+    // 11打 / 5 = 2.2語を、最初の1打から6秒 (0.1分) で打った
+    expect(stats(session, 7000).wordsPerMinute).toBe(22);
+  });
+
+  it('1分あたりの打数を出す', () => {
+    const random = sequence();
+    let session = createSession(plainRules(WORDS), random);
+    for (const char of 'alpha gamma') {
+      session = press(session, char, plainRules(WORDS), random, 1000);
+    }
+
+    // 11打を、最初の1打から6秒 (0.1分) で打った
+    expect(stats(session, 7000).keysPerMinute).toBe(110);
+  });
+
+  it('打ち始めの数秒は、速度を出さない', () => {
+    const random = sequence();
+    const session = press(createSession(plainRules(WORDS), random), 'a', plainRules(WORDS), random, 1000);
+
+    const current = stats(session, 2000);
+
+    expect([current.wordsPerMinute, current.keysPerMinute]).toEqual([undefined, undefined]);
+  });
+});
+
+describe('statsの数', () => {
+  it('ミスの数を数える', () => {
+    const session = typeAll('alxx', WORDS);
+
+    expect(stats(session, 0).misses).toBe(2);
+  });
+
+  it('打ち終えた単語の数を数える', () => {
+    const session = typeAll('alpha be', WORDS);
+
+    expect(stats(session, 0).words).toBe(1);
+  });
+
+  it('最初の1打からの経過時間を出す', () => {
+    const random = sequence();
+    const session = press(createSession(plainRules(WORDS), random), 'a', plainRules(WORDS), random, 1000);
+
+    expect(stats(session, 4500).elapsedMs).toBe(3500);
   });
 });
 
@@ -154,5 +325,18 @@ describe('charFromKey', () => {
   it('文字ではないキーは何も返さない', () => {
     expect(charFromKey('Enter', 'Enter')).toBeUndefined();
     expect(charFromKey('ArrowLeft', 'ArrowLeft')).toBeUndefined();
+  });
+
+  it('日本語入力がオンのときにShiftを押していれば、大文字を返す', () => {
+    expect(charFromKey('Process', 'KeyK', true)).toBe('K');
+  });
+
+  it('日本語入力がオンのときの数字と記号のキーは、キーの位置から決める', () => {
+    expect(charFromKey('Process', 'Digit7')).toBe('7');
+    expect(charFromKey('Process', 'Comma')).toBe(',');
+  });
+
+  it('日本語入力がオンのときにShiftを押した数字のキーは、何も返さない', () => {
+    expect(charFromKey('Process', 'Digit7', true)).toBeUndefined();
   });
 });
