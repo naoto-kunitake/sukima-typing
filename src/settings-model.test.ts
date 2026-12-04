@@ -11,10 +11,18 @@ describe('shortcutFromKey', () => {
     expect(shortcut).toBe('Control+Alt+Space');
   });
 
-  it('Commandとの組み合わせを受ける', () => {
-    const shortcut = shortcutFromKey({ ...NO_MODIFIERS, code: 'KeyK', metaKey: true, shiftKey: true });
+  it('ControlかOptionを含むCommandとの組み合わせを受ける', () => {
+    const shortcut = shortcutFromKey({ ...NO_MODIFIERS, code: 'KeyK', metaKey: true, ctrlKey: true });
 
-    expect(shortcut).toBe('Shift+Super+KeyK');
+    expect(shortcut).toBe('Control+Super+KeyK');
+  });
+
+  it('Commandだけの組み合わせは受けない', () => {
+    expect(shortcutFromKey({ ...NO_MODIFIERS, code: 'KeyC', metaKey: true })).toBeUndefined();
+  });
+
+  it('CommandとShiftだけの組み合わせは受けない', () => {
+    expect(shortcutFromKey({ ...NO_MODIFIERS, code: 'KeyK', metaKey: true, shiftKey: true })).toBeUndefined();
   });
 
   it('修飾キーなしの組み合わせは受けない', () => {

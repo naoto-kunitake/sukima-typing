@@ -156,11 +156,12 @@ function keyName(code: string): string | undefined {
   return undefined;
 }
 
-// Shiftだけ、または修飾キーなしの組み合わせは受けない。文字を打つたびにウィンドウが開いてしまう
+// ControlかOptionを含まない組み合わせは受けない。Shiftだけや修飾キーなしでは、文字を打つたびにウィンドウが開く。
+// Commandだけでは、Command+CやCommand+Qなど、ほかのアプリの操作を奪う
 export function shortcutFromKey(input: KeyInput): string | undefined {
   const key = keyName(input.code);
   if (key === undefined) return undefined;
-  if (!input.ctrlKey && !input.altKey && !input.metaKey) return undefined;
+  if (!input.ctrlKey && !input.altKey) return undefined;
 
   return [...modifierNames(input), key].join('+');
 }

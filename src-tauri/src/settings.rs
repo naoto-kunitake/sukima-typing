@@ -313,7 +313,7 @@ mod tests {
         for shortcut in [
             "Control+KeyY",
             "Alt+Shift+Digit1",
-            "Super+F5",
+            "Control+Super+F5",
             "Control+Alt+Space",
         ] {
             assert!(
