@@ -16,9 +16,7 @@ export type Rules = {
   capitalRate: number;
   numberRate: number;
   symbolRate: number;
-  // ミスしたキーでも、打つ位置を進める
   advancesOnMiss: boolean;
-  // 単語の後のスペースを、打たなくても進める
   skipsSpaces: boolean;
 };
 

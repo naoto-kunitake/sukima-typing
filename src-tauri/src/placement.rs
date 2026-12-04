@@ -23,7 +23,6 @@ pub fn origin(display: Area, window: (f64, f64), placement: WindowPlacement) -> 
     (x, y)
 }
 
-/// 点が、どれかのディスプレイの中にあるかを返す
 pub fn contains(displays: &[Area], x: f64, y: f64) -> bool {
     displays.iter().any(|display| {
         x >= display.x

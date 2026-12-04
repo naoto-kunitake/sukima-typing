@@ -25,6 +25,7 @@ src/                画面側 (TypeScriptとCSS)
   typing.ts         入力の状態と、その進め方。DOMにもTauriにも依存しない
   words.ts          単語のリストと、長さでの絞り込み
   settings-model.ts 設定の型と既定値、ホットキーの表記の変換。DOMにもTauriにも依存しない
+  default-settings.json 既定の設定の見本。Rust側と画面側のテストが読み、2つの既定がずれていないかを確かめる
   settings-messages.ts 設定画面の文言 (英語と日本語)
   sound.ts          打ったときとミスしたときの音
   styles.css        タイピングの表示のトークン (変数) とスタイル

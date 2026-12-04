@@ -13,7 +13,6 @@ fn read_global_default(key: &str) -> String {
     output
 }
 
-/// `defaults read -g AppleLanguages`の出力から、macOSで最初に選ばれている言語を読む。日本語でなければ英語にする
 fn language_from_apple_languages(output: &str) -> Language {
     let first = output
         .split(|character: char| !character.is_ascii_alphabetic() && character != '-')
@@ -24,8 +23,6 @@ fn language_from_apple_languages(output: &str) -> Language {
     }
 }
 
-/// `defaults read -g AppleAccentColor`の出力から、macOSで選ばれているアクセントカラーの名前を返す。
-/// 青 (既定) を選んでいるときは値がなく、出力が空になる
 fn accent_from_defaults(output: &str) -> &'static str {
     match output.trim() {
         "-1" => "graphite",
@@ -35,28 +32,27 @@ fn accent_from_defaults(output: &str) -> &'static str {
         "3" => "green",
         "5" => "purple",
         "6" => "pink",
+        // 青 (既定) を選んでいるときは値がなく、出力が空になる
         _ => "blue",
     }
 }
 
-/// macOSで最初に選ばれている言語を調べる。調べられなければ英語にする
 pub fn detect_language() -> Language {
     language_from_apple_languages(&read_global_default("AppleLanguages"))
 }
 
-/// macOSで選ばれているアクセントカラーの名前。WebViewのアクセントカラーの指定は、利用者の選択に従わない
+/// WebViewのアクセントカラーの指定は、利用者の選択に従わない。macOSの設定から読む
 pub fn accent_color() -> &'static str {
     accent_from_defaults(&read_global_default("AppleAccentColor"))
 }
 
-/// 既定のブラウザで開く。開く先は、この関数を呼ぶ側が決まった値で渡す
+/// 開く先は、呼ぶ側がコードに書いた値で渡す。画面側から受け取った値を渡さない
 pub fn open_url(url: &str) {
     // 開けなくても、設定画面は使える
     #[cfg(target_os = "macos")]
     let _ = std::process::Command::new("open").arg(url).status();
 }
 
-/// Finderで、ファイルを選んだ状態で示す
 pub fn reveal_in_finder(path: &std::path::Path) {
     // 示せなくても、設定画面は使える
     #[cfg(target_os = "macos")]
