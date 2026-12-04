@@ -40,7 +40,7 @@ paths:
 ## 設定画面
 
 - 設定の正はRust側。画面側は、読む (`get_settings`) と、まとめて書き換える (`update_settings`) だけを呼ぶ。変更は、そのたびに保存する。保存のボタンを置かない
-- 項目は、種類で扱う。スイッチは`data-toggle`、選択肢は`name` (プルダウンは`data-choice`)、数値は`data-number`に、設定の名前を書く。項目を足すときは、Rust側の`Settings`、`src/settings-model.ts`、`settings.html`の行、文言の4か所を足し、処理は足さない
+- 項目は、種類で扱う。スイッチは`data-toggle`、選択肢は`name` (プルダウンは`data-choice`)、数値は`data-number`に、設定の名前を書く。項目を足すときは、Rust側の`Settings`、`src/settings-model.ts`、既定の設定の見本 (`src/default-settings.json`)、`settings.html`の行、文言の5か所を足し、処理は足さない
 - ほかの項目がオフのときに意味がなくなる項目は、`data-requires`に、頼っているスイッチの名前を書く
 - 文言は`src/settings-messages.ts`に、英語と日本語の表として持つ。要素には`data-message`でキーを書き、HTMLに文言を直接書かない
 - 日本語の文言は、macOSの画面の表記に合わせる。訳語に迷ったら、macOSが持っている文言の表 (`/System/Library`以下の`.loctable`) で、Appleの訳を確かめる

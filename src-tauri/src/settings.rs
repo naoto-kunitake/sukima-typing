@@ -503,4 +503,12 @@ mod tests {
 
         assert_eq!(kept.as_deref(), Some(r#"{"theme":"unknown"}"#));
     }
+
+    #[test]
+    fn 既定の設定は画面側と共有する見本と一致する() {
+        let shared: serde_json::Value =
+            serde_json::from_str(include_str!("../../src/default-settings.json")).unwrap();
+
+        assert_eq!(serde_json::to_value(Settings::default()).unwrap(), shared);
+    }
 }

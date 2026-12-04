@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatModifiers, formatShortcut, shortcutFromKey } from './settings-model';
+import sharedDefaults from './default-settings.json';
+import { DEFAULT_SETTINGS, formatModifiers, formatShortcut, shortcutFromKey } from './settings-model';
 
 const NO_MODIFIERS = { ctrlKey: false, altKey: false, shiftKey: false, metaKey: false };
+
+describe('DEFAULT_SETTINGS', () => {
+  // 同じ見本を、Rust側のテスト (src-tauri/src/settings.rs) も既定の設定と比べる。2つの既定がずれると、どちらかが落ちる
+  it('Rust側と共有する見本と一致する', () => {
+    expect(DEFAULT_SETTINGS).toEqual(sharedDefaults);
+  });
+});
 
 describe('shortcutFromKey', () => {
   it('修飾キーとキーを、決まった順に並べる', () => {
