@@ -55,6 +55,7 @@ jobs:
             rust-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml') }}-
       - run: cargo fmt --manifest-path src-tauri/Cargo.toml --check
       - run: cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings
+      - run: cargo test --manifest-path src-tauri/Cargo.toml
 
   # 必須チェックはこの1つ。検査を増やしてもルールセットを変えずに済み、列挙し忘れで素通りすることもない。
   # always()で必ず走らせる (needsが落ちると既定では飛ばされ、飛ばされたチェックは成功扱いになる)

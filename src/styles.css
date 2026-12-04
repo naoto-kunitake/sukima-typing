@@ -1,29 +1,76 @@
-:root {
+.typing {
   --color-background: #1e1e1e;
   --color-text: #dadada;
   --color-text-done: #8a8a8a;
+  --color-text-done-faint: #4f4f4f;
   --color-miss: #ff7b72;
   --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
   --font-size-typing: 22px;
+  --font-size-stats: 12px;
   --cursor-line-width: 2px;
+  --stats-bottom: 16px;
+  --font-weight-typing: 400;
+  --letter-spacing: 0em;
+  --done-share: 1;
 
-  color: var(--color-text);
-  background: var(--color-background);
-  font-family: var(--font-mono);
-  font-size: var(--font-size-typing);
-}
-
-body {
-  margin: 0;
-  height: 100vh;
+  position: relative;
   display: grid;
   /* 幅を指定しないと、列が中身の文字数に合わせて広がり、行がウィンドウからはみ出す */
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
   overflow: hidden;
+  color: var(--color-text);
+  background: var(--color-background);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-typing);
+  font-weight: var(--font-weight-typing);
+  letter-spacing: var(--letter-spacing);
   -webkit-user-select: none;
   user-select: none;
   cursor: default;
+}
+
+.typing[data-theme='light'] {
+  --color-background: #f7f7f8;
+  --color-text: #1d1d1f;
+  --color-text-done: #6e6e73;
+  --color-text-done-faint: #b0b0b5;
+  --color-miss: #c9302c;
+}
+
+.typing[data-text-size='small'] {
+  --font-size-typing: 18px;
+}
+
+.typing[data-text-size='large'] {
+  --font-size-typing: 28px;
+  --font-size-stats: 14px;
+}
+
+.typing[data-weight='light'] {
+  --font-weight-typing: 300;
+}
+
+.typing[data-weight='bold'] {
+  --font-weight-typing: 600;
+}
+
+.typing[data-spacing='wide'] {
+  --letter-spacing: 0.06em;
+}
+
+.typing[data-spacing='wider'] {
+  --letter-spacing: 0.12em;
+}
+
+/* 打つ位置を左に寄せる。打った部分と、これから打つ部分の幅の比を1対3にする */
+.typing[data-cursor-position='left'] {
+  --done-share: 0.3333;
+}
+
+body.typing {
+  margin: 0;
+  height: 100vh;
 }
 
 .line {
@@ -39,15 +86,67 @@ body {
 
 .done {
   display: flex;
+  flex-grow: var(--done-share);
   justify-content: flex-end;
   color: var(--color-text-done);
 }
 
-.cursor {
-  border-bottom: var(--cursor-line-width) solid var(--color-text);
+.typing[data-done='faint'] .done {
+  color: var(--color-text-done-faint);
 }
 
-.cursor.missed {
+/* 消しても幅は残す。残さないと、打つ位置が中央からずれる */
+.typing[data-done='hidden'] .done {
+  visibility: hidden;
+}
+
+/* 示し方を変えても行の高さが変わらないように、下線の場所は常に取っておく */
+.cursor {
+  border-bottom: var(--cursor-line-width) solid transparent;
+}
+
+.typing[data-cursor='underline'] .cursor {
+  border-bottom-color: var(--color-text);
+}
+
+.typing[data-cursor='box'] .cursor {
+  box-shadow: inset 0 0 0 var(--cursor-line-width) var(--color-text);
+}
+
+.typing[data-cursor='block'] .cursor {
+  color: var(--color-background);
+  background: var(--color-text);
+}
+
+/* ミスは、色に加えて、下線を破線にして示す */
+.typing .cursor.missed {
   color: var(--color-miss);
   border-bottom: var(--cursor-line-width) dashed var(--color-miss);
+}
+
+.typing[data-cursor='box'] .cursor.missed {
+  box-shadow: inset 0 0 0 var(--cursor-line-width) var(--color-miss);
+}
+
+.typing[data-cursor='block'] .cursor.missed {
+  color: var(--color-background);
+  background: var(--color-miss);
+  border-bottom-color: var(--color-background);
+}
+
+.typing[data-stats='top'] .stats {
+  top: var(--stats-bottom);
+  bottom: auto;
+}
+
+.stats {
+  position: absolute;
+  right: 0;
+  bottom: var(--stats-bottom);
+  left: 0;
+  margin: 0;
+  padding: 0 var(--stats-bottom);
+  text-align: center;
+  font-size: var(--font-size-stats);
+  color: var(--color-text-done);
 }

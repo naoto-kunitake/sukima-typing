@@ -3,6 +3,36 @@ export type Session = {
   ahead: string;
   missed: boolean;
   lastWord: string;
+  typedCount: number;
+  missCount: number;
+  wordCount: number;
+  // 最初の1打の時刻。まだ打っていないときはundefined
+  startedAt: number | undefined;
+};
+
+export type Rules = {
+  words: readonly string[];
+  // 混ぜる頻度。0から1。0のときは混ぜない
+  capitalRate: number;
+  numberRate: number;
+  symbolRate: number;
+  // ミスしたキーでも、打つ位置を進める
+  advancesOnMiss: boolean;
+  // 単語の後のスペースを、打たなくても進める
+  skipsSpaces: boolean;
+};
+
+export type Stats = {
+  keystrokes: number;
+  // まだ1打もしていないときはundefined
+  accuracy: number | undefined;
+  // 打ち始めの数秒は、経過時間が短すぎて極端な値になるのでundefined
+  wordsPerMinute: number | undefined;
+  keysPerMinute: number | undefined;
+  misses: number;
+  words: number;
+  // 最初の1打からの経過時間。まだ打っていないときは0
+  elapsedMs: number;
 };
 
 type Random = () => number;
@@ -10,6 +40,25 @@ type Random = () => number;
 // ウィンドウの半分に見える文字数より十分に長くする。短いと、右側が途中で途切れて見える
 const AHEAD_MIN_LENGTH = 80;
 const DONE_MAX_LENGTH = 80;
+const SPEED_MIN_ELAPSED_MS = 3000;
+// 速度の単位 (WPM) は、5文字を1語として数える
+const CHARS_PER_WORD = 5;
+const MS_PER_MINUTE = 60000;
+
+const NUMBER_MAX = 1000;
+// Shiftなしで打てて、USとJISのキーボードで同じ位置にある記号だけにする。日本語入力がオンのときも、キーの位置から決められる
+const SYMBOLS = [',', '.', ';', '/', '-'];
+const SYMBOL_CODES: Record<string, string> = {
+  Comma: ',',
+  Period: '.',
+  Semicolon: ';',
+  Slash: '/',
+  Minus: '-',
+};
+
+export function plainRules(words: readonly string[]): Rules {
+  return { words, capitalRate: 0, numberRate: 0, symbolRate: 0, advancesOnMiss: false, skipsSpaces: false };
+}
 
 function pickWord(words: readonly string[], previous: string, random: Random): string {
   // 直前と同じ単語を除く。除くと1つも残らないとき (1語だけ、全部同じ単語) は、除かずに選ぶ
@@ -22,36 +71,118 @@ function pickWord(words: readonly string[], previous: string, random: Random): s
   return word;
 }
 
-function fill(session: Session, words: readonly string[], random: Random): Session {
+// 乱数は、頻度が0より大きい規則のぶんだけ引く。混ぜない規則が、単語の並びを変えないようにする
+function decorate(word: string, rules: Rules, random: Random): string {
+  let text = word;
+  if (rules.capitalRate > 0 && random() < rules.capitalRate) {
+    text = text.charAt(0).toUpperCase() + text.slice(1);
+  }
+  if (rules.symbolRate > 0 && random() < rules.symbolRate) {
+    text += SYMBOLS[Math.floor(random() * SYMBOLS.length)] ?? '';
+  }
+  return text;
+}
+
+function fill(session: Session, rules: Rules, random: Random): Session {
   let { ahead, lastWord } = session;
   while (ahead.length < AHEAD_MIN_LENGTH) {
-    lastWord = pickWord(words, lastWord, random);
-    ahead += `${lastWord} `;
+    if (rules.numberRate > 0 && random() < rules.numberRate) {
+      ahead += `${String(Math.floor(random() * NUMBER_MAX))} `;
+    }
+    lastWord = pickWord(rules.words, lastWord, random);
+    ahead += `${decorate(lastWord, rules, random)} `;
   }
   return { ...session, ahead, lastWord };
 }
 
-export function createSession(words: readonly string[], random: Random = Math.random): Session {
-  return fill({ done: '', ahead: '', missed: false, lastWord: '' }, words, random);
+export function createSession(rules: Rules, random: Random = Math.random): Session {
+  const empty = {
+    done: '',
+    ahead: '',
+    missed: false,
+    lastWord: '',
+    typedCount: 0,
+    missCount: 0,
+    wordCount: 0,
+    startedAt: undefined,
+  };
+  return fill(empty, rules, random);
 }
 
-export function press(session: Session, char: string, words: readonly string[], random: Random = Math.random): Session {
-  if (char !== session.ahead.charAt(0)) {
-    return { ...session, missed: true };
+// 並んだ単語はそのままにして、打数などの数え始めだけを戻す
+export function resetCounts(session: Session): Session {
+  return { ...session, missed: false, typedCount: 0, missCount: 0, wordCount: 0, startedAt: undefined };
+}
+
+export function press(
+  session: Session,
+  char: string,
+  rules: Rules,
+  random: Random = Math.random,
+  now: number = Date.now(),
+): Session {
+  // スペースを打たない設定では、癖で打ったスペースをミスにしない
+  if (rules.skipsSpaces && char === ' ') return session;
+  const startedAt = session.startedAt ?? now;
+  const expected = session.ahead.charAt(0);
+  const isCorrect = char === expected;
+  if (!isCorrect && !rules.advancesOnMiss) {
+    return { ...session, missed: true, missCount: session.missCount + 1, startedAt };
+  }
+  let done = session.done + expected;
+  let ahead = session.ahead.slice(1);
+  let wordCount = session.wordCount + (expected === ' ' ? 1 : 0);
+  if (rules.skipsSpaces && ahead.startsWith(' ')) {
+    done += ' ';
+    ahead = ahead.slice(1);
+    wordCount += 1;
   }
   const next = {
     ...session,
-    done: (session.done + char).slice(-DONE_MAX_LENGTH),
-    ahead: session.ahead.slice(1),
-    missed: false,
+    done: done.slice(-DONE_MAX_LENGTH),
+    ahead,
+    wordCount,
+    missed: !isCorrect,
+    typedCount: session.typedCount + (isCorrect ? 1 : 0),
+    missCount: session.missCount + (isCorrect ? 0 : 1),
+    startedAt,
   };
-  return fill(next, words, random);
+  return fill(next, rules, random);
+}
+
+export function stats(session: Session, now: number): Stats {
+  const total = session.typedCount + session.missCount;
+  const elapsed = session.startedAt === undefined ? 0 : now - session.startedAt;
+  const keysPerMinute = elapsed < SPEED_MIN_ELAPSED_MS ? undefined : session.typedCount / (elapsed / MS_PER_MINUTE);
+  return {
+    keystrokes: session.typedCount,
+    accuracy: total === 0 ? undefined : Math.round((session.typedCount / total) * 100),
+    wordsPerMinute: keysPerMinute === undefined ? undefined : Math.round(keysPerMinute / CHARS_PER_WORD),
+    keysPerMinute: keysPerMinute === undefined ? undefined : Math.round(keysPerMinute),
+    misses: session.missCount,
+    words: session.wordCount,
+    elapsedMs: elapsed,
+  };
+}
+
+// これから打つ部分のうち、先頭からwordLimit語ぶんだけを返す。打っている途中の単語も1語に数える
+export function visibleAhead(ahead: string, wordLimit: number): string {
+  // 単語を打ち終えた直後は、先頭がスペースになる。先頭のスペースを単語の区切りに数えると、何も返らない
+  let end = 0;
+  for (let count = 0; count < wordLimit; count += 1) {
+    end = ahead.indexOf(' ', end + 1);
+    if (end === -1) return ahead;
+  }
+  return ahead.slice(0, end);
 }
 
 // 日本語入力がオンのとき、keyは文字ではなく"Process"になる。そのときは物理キーの位置 (code) から文字を決める
-export function charFromKey(key: string, code: string): string | undefined {
+export function charFromKey(key: string, code: string, shiftKey = false): string | undefined {
   if (key.length === 1) return key;
   if (code === 'Space') return ' ';
-  if (/^Key[A-Z]$/.test(code)) return code.slice(3).toLowerCase();
-  return undefined;
+  if (/^Key[A-Z]$/.test(code)) return shiftKey ? code.slice(3) : code.slice(3).toLowerCase();
+  // Shiftを押したときの数字と記号のキーは、キーボードの配列で文字が変わるので決められない
+  if (shiftKey) return undefined;
+  if (/^Digit[0-9]$/.test(code)) return code.slice(5);
+  return SYMBOL_CODES[code];
 }
