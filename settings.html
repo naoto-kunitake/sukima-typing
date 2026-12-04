@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sukima Typing Settings</title>
+    <script type="module" src="/src/settings.ts"></script>
+  </head>
+  <body>
+    <nav class="sidebar" role="tablist" aria-orientation="vertical" data-message-label="settings">
+      <button id="tab-general" class="tab" type="button" role="tab" aria-controls="panel-general" data-tab="general">
+        <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+          <path class="stroke" d="M2 5h2.2M7.8 5H14M2 11h6.2M11.8 11H14" />
+          <circle class="stroke" cx="6" cy="5" r="1.8" />
+          <circle class="stroke" cx="10" cy="11" r="1.8" />
+        </svg>
+        <span data-message="general"></span>
+      </button>
+      <button id="tab-words" class="tab" type="button" role="tab" aria-controls="panel-words" data-tab="words">
+        <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path class="stroke" d="M3 4h10M3 8h10M3 12h6" /></svg>
+        <span data-message="words"></span>
+      </button>
+      <button id="tab-typing" class="tab" type="button" role="tab" aria-controls="panel-typing" data-tab="typing">
+        <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+          <rect class="stroke" x="1.5" y="4" width="13" height="8" rx="1.5" />
+          <path class="stroke" d="M4 7h.01M6.7 7h.01M9.3 7h.01M12 7h.01M5 9.8h6" />
+        </svg>
+        <span data-message="typing"></span>
+      </button>
+      <button id="tab-sound" class="tab" type="button" role="tab" aria-controls="panel-sound" data-tab="sound">
+        <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+          <path class="stroke" d="M2.5 6.2H5l3.5-2.7v9L5 9.8H2.5zM11 5.8a3 3 0 0 1 0 4.4" />
+        </svg>
+        <span data-message="sound"></span>
+      </button>
+      <button
+        id="tab-appearance"
+        class="tab"
+        type="button"
+        role="tab"
+        aria-controls="panel-appearance"
+        data-tab="appearance"
+      >
+        <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+          <circle class="stroke" cx="8" cy="8" r="5.5" />
+          <path class="fill" d="M8 2.5a5.5 5.5 0 0 1 0 11z" />
+        </svg>
+        <span data-message="appearance"></span>
+      </button>
+      <button id="tab-stats" class="tab" type="button" role="tab" aria-controls="panel-stats" data-tab="stats">
+        <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+          <path class="stroke" d="M3.5 13V9M8 13V3.5M12.5 13V6.5" />
+        </svg>
+        <span data-message="statsSection"></span>
+      </button>
+      <button id="tab-window" class="tab" type="button" role="tab" aria-controls="panel-window" data-tab="window">
+        <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+          <rect class="stroke" x="2" y="3" width="12" height="10" rx="1.5" />
+          <path class="stroke" d="M2 6h12" />
+        </svg>
+        <span data-message="windowSection"></span>
+      </button>
+      <button id="tab-about" class="tab" type="button" role="tab" aria-controls="panel-about" data-tab="about">
+        <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+          <circle class="stroke" cx="8" cy="8" r="5.5" />
+          <path class="stroke" d="M8 7.5V11M8 5.2h.01" />
+        </svg>
+        <span data-message="about"></span>
+      </button>
+    </nav>
+    <main class="content">
+      <section class="preview-area" data-message-label="previewSection">
+        <button id="preview" class="preview" type="button" aria-describedby="preview-note">
+          <span class="typing">
+            <span class="line">
+              <span class="done"></span><span class="cursor"></span><span class="ahead"></span>
+            </span>
+            <span class="stats"></span>
+          </span>
+        </button>
+        <div id="diagram" class="preview diagram" role="img" data-message-label="diagramLabel">
+          <div class="screen">
+            <div class="screen-bar"></div>
+            <div id="diagram-window" class="screen-window"></div>
+          </div>
+        </div>
+        <div id="banner" class="preview banner">
+          <div class="typing">
+            <h1 class="line" data-message="appName"></h1>
+            <p class="stats"><span data-message="version"></span> <span id="version"></span></p>
+          </div>
+        </div>
+        <p id="preview-note" class="note" data-message="previewNote"></p>
+      </section>
+      <div class="panels">
+        <section id="panel-general" class="panel" role="tabpanel" aria-labelledby="tab-general" data-panel="general">
+          <div class="group">
+            <div class="row">
+              <span class="label" id="shortcut-label" data-message="shortcut"></span>
+              <div class="controls">
+                <button id="shortcut-reset" type="button" data-message="shortcutReset"></button>
+                <button
+                  id="shortcut"
+                  class="shortcut"
+                  type="button"
+                  aria-labelledby="shortcut-label shortcut"
+                  aria-describedby="shortcut-note"
+                ></button>
+              </div>
+            </div>
+            <label class="row">
+              <span class="label" data-message="showTrayIcon"></span>
+              <input class="switch" type="checkbox" role="switch" data-toggle="showTrayIcon" />
+            </label>
+            <label class="row">
+              <span class="label" data-message="showDockIcon"></span>
+              <input class="switch" type="checkbox" role="switch" data-toggle="showDockIcon" />
+            </label>
+          </div>
+          <p id="shortcut-note" class="note" aria-live="polite"></p>
+          <div class="group">
+            <div class="row">
+              <span class="label" id="language-label" data-message="language"></span>
+              <div class="controls segmented" role="radiogroup" aria-labelledby="language-label">
+                <label><input type="radio" name="language" value="en" /><span lang="en">English</span></label>
+                <label><input type="radio" name="language" value="ja" /><span lang="ja">日本語</span></label>
+              </div>
+            </div>
+          </div>
+          <div class="group">
+            <div class="row">
+              <span class="label" data-message="settingsFile"></span>
+              <div class="controls">
+                <button id="reveal-settings" type="button" data-message="settingsFileButton"></button>
+              </div>
+            </div>
+            <div class="row">
+              <span class="label" data-message="restoreDefaults"></span>
+              <div class="controls">
+                <button id="restore" type="button" data-message="restoreButton"></button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section id="panel-words" class="panel" role="tabpanel" aria-labelledby="tab-words" data-panel="words">
+          <div class="group">
+            <div class="row">
+              <label class="label" for="word-list" data-message="wordList"></label>
+              <div class="controls">
+                <select id="word-list" data-choice="wordList">
+                  <option value="common" data-message="wordListCommon"></option>
+                  <option value="programming" data-message="wordListProgramming"></option>
+                </select>
+              </div>
+            </div>
+            <div class="row">
+              <span class="label" id="wordLength-label" data-message="wordLength"></span>
+              <div class="controls segmented" role="radiogroup" aria-labelledby="wordLength-label">
+                <label>
+                  <input type="radio" name="wordLength" value="short" />
+                  <span data-message="wordLengthShort"></span>
+                </label>
+                <label>
+                  <input type="radio" name="wordLength" value="medium" />
+                  <span data-message="wordLengthMedium"></span>
+                </label>
+                <label>
+                  <input type="radio" name="wordLength" value="long" />
+                  <span data-message="wordLengthLong"></span>
+                </label>
+                <label>
+                  <input type="radio" name="wordLength" value="any" />
+                  <span data-message="wordLengthAny"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="group">
+            <div class="row">
+              <span class="label" id="capitalMix-label" data-message="capitalMix"></span>
+              <div class="controls segmented" role="radiogroup" aria-labelledby="capitalMix-label">
+                <label>
+                  <input type="radio" name="capitalMix" value="off" />
+                  <span data-message="capitalMixOff"></span>
+                </label>
+                <label>
+                  <input type="radio" name="capitalMix" value="few" />
+                  <span data-message="capitalMixFew"></span>
+                </label>
+                <label>
+                  <input type="radio" name="capitalMix" value="some" />
+                  <span data-message="capitalMixSome"></span>
+                </label>
+                <label>
+                  <input type="radio" name="capitalMix" value="many" />
+                  <span data-message="capitalMixMany"></span>
+                </label>
+              </div>
+            </div>
+            <div class="row">
+              <span class="label" id="numberMix-label" data-message="numberMix"></span>
+              <div class="controls segmented" role="radiogroup" aria-labelledby="numberMix-label">
+                <label>
+                  <input type="radio" name="numberMix" value="off" />
+                  <span data-message="numberMixOff"></span>
+                </label>
+                <label>
+                  <input type="radio" name="numberMix" value="few" />
+                  <span data-message="numberMixFew"></span>
+                </label>
+                <label>
+                  <input type="radio" name="numberMix" value="some" />
+                  <span data-message="numberMixSome"></span>
+                </label>
+                <label>
+                  <input type="radio" name="numberMix" value="many" />
+                  <span data-message="numberMixMany"></span>
+                </label>
+              </div>
+            </div>
+            <div class="row">
+              <span class="label" id="symbolMix-label" data-message="symbolMix"></span>
+              <div class="controls segmented" role="radiogroup" aria-labelledby="symbolMix-label">
+                <label>
+                  <input type="radio" name="symbolMix" value="off" />
+                  <span data-message="symbolMixOff"></span>
+                </label>
+                <label>
+                  <input type="radio" name="symbolMix" value="few" />
+                  <span data-message="symbolMixFew"></span>
+                </label>
+                <label>
+                  <input type="radio" name="symbolMix" value="some" />
+                  <span data-message="symbolMixSome"></span>
+                </label>
+                <label>
+                  <input type="radio" name="symbolMix" value="many" />
+                  <span data-message="symbolMixMany"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section id="panel-typing" class="panel" role="tabpanel" aria-labelledby="tab-typing" data-panel="typing">
+          <div class="group">
+            <div class="row">
+              <span class="label" id="missBehavior-label" data-message="missBehavior"></span>
+              <div class="controls segmented" role="radiogroup" aria-labelledby="missBehavior-label">
+                <label>
+                  <input type="radio" name="missBehavior" value="stop" />
+                  <span data-message="missBehaviorStop"></span>
+                </label>
+                <label>
+                  <input type="radio" name="missBehavior" value="advance" />
+                  <span data-message="missBehaviorAdvance"></span>
+                </label>
+              </div>
+            </div>
+            <label class="row">
+              <span class="label" data-message="showMiss"></span>
+              <input class="switch" type="checkbox" role="switch" data-toggle="showMiss" />
+            </label>
+            <label class="row">
+              <span class="label" data-message="shakeOnMiss"></span>
+              <input class="switch" type="checkbox" role="switch" data-toggle="shakeOnMiss" />
+            </label>
+          </div>
+          <div class="group">
+            <div class="row">
+              <span class="label" id="restartKey-label" data-message="restartKey"></span>
+              <div class="controls segmented" role="radiogroup" aria-labelledby="restartKey-label">
+                <label>
+                  <input type="radio" name="restartKey" value="tab" />
+                  <span data-message="restartKeyTab"></span>
+                </label>
+                <label>
+                  <input type="radio" name="restartKey" value="enter" />
+                  <span data-message="restartKeyEnter"></span>
+                </label>
+                <label>
+                  <input type="radio" name="restartKey" value="off" />
+                  <span data-message="restartKeyOff"></span>
+                </label>
+              </div>
+            </div>
+            <label class="row">
+              <span class="label" data-message="keepSession"></span>
+              <input class="switch" type="checkbox" role="switch" data-toggle="keepSession" />
+            </label>
+            <label class="row">
+              <span class="label" data-message="skipSpaces"></span>
+              <input class="switch" type="checkbox" role="switch" data-toggle="skipSpaces" />
+            </label>
+          </div>
+        </section>
+        <section id="panel-sound" class="panel" role="tabpanel" aria-labelledby="tab-sound" data-panel="sound">
+          <div class="group">
+            <label class="row">
+              <span class="label" data-message="keySound"></span>
+              <input class="switch" type="checkbox" role="switch" data-toggle="keySound" />
+            </label>
+            <label class="row">
+              <span class="label" data-message="missSound"></span>
+              <input class="switch" type="checkbox" role="switch" data-toggle="missSound" />
+            </label>
+            <div class="row">
+              <label class="label" for="range-soundVolume" data-message="soundVolume"></label>
+              <div class="controls" data-requires="keySound missSound">
+                <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+                  <path class="speaker" d="M2 6h3l4-3v10l-4-3H2z" />
+                </svg>
+                <input
+                  id="range-soundVolume"
+                  class="range"
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="1"
+                  data-number="soundVolume"
+                />
+                <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+                  <path class="speaker" d="M2 6h3l4-3v10l-4-3H2z" />
+                  <path class="wave" d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.5a6.2 6.2 0 0 1 0 9" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section
+          id="panel-appearance"
+          class="panel"
+          role="tabpanel"
+          aria-labelledby="tab-appearance"
+          data-panel="appearance"
+        >
+          <div class="group">
+            <div class="row">
+              <span class="label" id="theme-label" data-message="theme"></span>
+              <div class="controls segmented" role="radiogroup" aria-labelledby="theme-label">
+                <label>
+                  <input type="radio" name="theme" value="dark" />
+                  <span data-message="themeDark"></span>
+                </label>
+                <label>
+                  <input type="radio" name="theme" value="light" />
+                  <span data-message="themeLight"></span>
+                </label>
+                <label>
+                  <input type="radio" name="theme" value="system" />
+                  <span data-message="themeSystem"></span>
+                </label>
+              </div>
+            </div>
+            <div class="row">
+              <span class="label" id="textSize-label" data-message="textSize"></span>
+              <div class="controls segmented" role="radiogroup" aria-labelledby="textSize-label">
+                <label>
+                  <input type="radio" name="textSize" value="small" />
+                  <span data-message="textSizeSmall"></span>
+                </label>
+                <label>
+                  <input type="radio" name="textSize" value="medium" />
+                  <span data-message="textSizeMedium"></span>
+                </label>
+                <label>
+                  <input type="radio" name="textSize" value="large" />
+                  <span data-message="textSizeLarge"></span>
+                </label>
+              </div>
+            </div>
+            <div class="row">
+              <span class="label" id="fontWeight-label" data-message="fontWeight"></span>
+              <div class="controls segmented" role="radiogroup" aria-labelledby="fontWeight-label">
+                <label>
+                  <input type="radio" name="fontWeight" value="light" />
+                  <span data-message="fontWeightLight"></span>
+                </label>
+                <label>
+                  <input type="radio" name="fontWeight" value="regular" />
+                  <span data-message="fontWeightRegular"></span>
+                </label>
+                <label>
+                  <input type="radio" name="fontWeight" value="bold" />
+                  <span data-message="fontWeightBold"></span>
+                </label>
+              </div>
+            </div>
+            <div class="row">
+              <span class="label" id="letterSpacing-label" data-message="letterSpacing"></span>
+              <div class="controls segmented" role="radiogroup" aria-labelledby="letterSpacing-label">
+                <label>
+                  <input type="radio" name="letterSpacing" value="normal" />
+                  <span data-message="letterSpacingNormal"></span>
+                </label>
+                <label>
+                  <input type="radio" name="letterSpacing" value="wide" />
+                  <span data-message="letterSpacingWide"></span>
+                </label>
+                <label>
+                  <input type="radio" name="letterSpacing" value="wider" />
+                  <span data-message="letterSpacingWider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="group">
+            <div class="row">
+              <span class="label" id="cursorStyle-label" data-message="cursorStyle"></span>
+              <div class="controls segmented" role="radiogroup" aria-labelledby="cursorStyle-label">
+                <label>
+                  <input type="radio" name="cursorStyle" value="underline" />
+                  <span data-message="cursorStyleUnderline"></span>
+                </label>
+                <label>
+                  <input type="radio" name="cursorStyle" value="box" />
+                  <span data-message="cursorStyleBox"></span>
+                </label>
+                <label>
+                  <input type="radio" name="cursorStyle" value="block" />
+                  <span data-message="cursorStyleBlock"></span>
+                </label>
+              </div>
+            </div>
+            <div class="row">
+              <span class="label" id="cursorPosition-label" data-message="cursorPosition"></span>
+              <div class="controls segmented" role="radiogroup" aria-labelledby="cursorPosition-label">
+                <label>
+                  <input type="radio" name="cursorPosition" value="center" />
+                  <span data-message="cursorPositionCenter"></span>
+                </label>
+                <label>
+                  <input type="radio" name="cursorPosition" value="left" />
+                  <span data-message="cursorPositionLeft"></span>
+                </label>
+              </div>
+            </div>
+            <div class="row">
+              <span class="label" id="doneStyle-label" data-message="doneStyle"></span>
+              <div class="controls segmented" role="radiogroup" aria-labelledby="doneStyle-label">
+                <label>
+                  <input type="radio" name="doneStyle" value="dim" />
+                  <span data-message="doneStyleDim"></span>
+                </label>
+                <label>
+                  <input type="radio" name="doneStyle" value="faint" />
+                  <span data-message="doneStyleFaint"></span>
+                </label>
+                <label>
+                  <input type="radio" name="doneStyle" value="hidden" />
+                  <span data-message="doneStyleHidden"></span>
+                </label>
+              </div>
+            </div>
+            <div class="row">
+              <span class="label" id="visibleWords-label" data-message="visibleWords"></span>
+              <div class="controls segmented" role="radiogroup" aria-labelledby="visibleWords-label">
+                <label>
+                  <input type="radio" name="visibleWords" value="all" />
+                  <span data-message="visibleWordsAll"></span>
+                </label>
+                <label>
+                  <input type="radio" name="visibleWords" value="two" />
+                  <span data-message="visibleWordsTwo"></span>
+                </label>
+                <label>
+                  <input type="radio" name="visibleWords" value="one" />
+                  <span data-message="visibleWordsOne"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="group">
+            <label class="row">
+              <span class="label" data-message="smoothMotion"></span>
+              <input class="switch" type="checkbox" role="switch" data-toggle="smoothMotion" />
+            </label>
+            <label class="row">
+              <span class="label" data-message="openAnimation"></span>
+              <input class="switch" type="checkbox" role="switch" data-toggle="openAnimation" />
+            </label>
+          </div>
+        </section>
+        <section id="panel-stats" class="panel" role="tabpanel" aria-labelledby="tab-stats" data-panel="stats">
+          <div class="group">
+            <label class="row">
+              <span class="label" data-message="showSpeed"></span>
+              <input class="switch" type="checkbox" role="switch" data-toggle="showSpeed" />
+            </label>
+            <div class="row">
+              <span class="label" id="speedUnit-label" data-message="speedUnit"></span>
+              <div
+                class="controls segmented"
+                role="radiogroup"
+                aria-labelledby="speedUnit-label"
+                data-requires="showSpeed"
+              >
+                <label>
+                  <input type="radio" name="speedUnit" value="wordsPerMinute" />
+                  <span data-message="speedUnitWordsPerMinute"></span>
+                </label>
+                <label>
+                  <input type="radio" name="speedUnit" value="keysPerMinute" />
+                  <span data-message="speedUnitKeysPerMinute"></span>
+                </label>
+              </div>
+            </div>
+            <label class="row">
+              <span class="label" data-message="showAccuracy"></span>
+              <input class="switch" type="checkbox" role="switch" data-toggle="showAccuracy" />
+            </label>
+            <label class="row">
+              <span class="label" data-message="showMisses"></span>
+              <input class="switch" type="checkbox" role="switch" data-toggle="showMisses" />
+            </label>
+            <label class="row">
+              <span class="label" data-message="showKeystrokes"></span>
+              <input class="switch" type="checkbox" role="switch" data-toggle="showKeystrokes" />
+            </label>
+            <label class="row">
+              <span class="label" data-message="showWords"></span>
+              <input class="switch" type="checkbox" role="switch" data-toggle="showWords" />
+            </label>
+            <label class="row">
+              <span class="label" data-message="showTime"></span>
+              <input class="switch" type="checkbox" role="switch" data-toggle="showTime" />
+            </label>
+          </div>
+          <div class="group">
+            <div class="row">
+              <span class="label" id="statsPosition-label" data-message="statsPosition"></span>
+              <div class="controls segmented" role="radiogroup" aria-labelledby="statsPosition-label">
+                <label>
+                  <input type="radio" name="statsPosition" value="top" />
+                  <span data-message="statsPositionTop"></span>
+                </label>
+                <label>
+                  <input type="radio" name="statsPosition" value="bottom" />
+                  <span data-message="statsPositionBottom"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section id="panel-window" class="panel" role="tabpanel" aria-labelledby="tab-window" data-panel="window">
+          <div class="group">
+            <div class="row">
+              <span class="label" id="windowSize-label" data-message="windowSize"></span>
+              <div class="controls segmented" role="radiogroup" aria-labelledby="windowSize-label">
+                <label>
+                  <input type="radio" name="windowSize" value="small" />
+                  <span data-message="windowSizeSmall"></span>
+                </label>
+                <label>
+                  <input type="radio" name="windowSize" value="medium" />
+                  <span data-message="windowSizeMedium"></span>
+                </label>
+                <label>
+                  <input type="radio" name="windowSize" value="large" />
+                  <span data-message="windowSizeLarge"></span>
+                </label>
+                <label>
+                  <input type="radio" name="windowSize" value="custom" />
+                  <span data-message="windowSizeCustom"></span>
+                </label>
+              </div>
+            </div>
+            <div id="custom-size" class="row">
+              <span class="label" id="custom-size-label" data-message="customSize"></span>
+              <div class="controls" role="group" aria-labelledby="custom-size-label">
+                <input
+                  class="number"
+                  type="number"
+                  min="240"
+                  max="1200"
+                  step="10"
+                  data-number="windowWidth"
+                  data-message-label="width"
+                />
+                <span aria-hidden="true">×</span>
+                <input
+                  class="number"
+                  type="number"
+                  min="100"
+                  max="600"
+                  step="10"
+                  data-number="windowHeight"
+                  data-message-label="height"
+                />
+              </div>
+            </div>
+            <div class="row">
+              <span class="label" id="display-label" data-message="display"></span>
+              <div class="controls segmented" role="radiogroup" aria-labelledby="display-label">
+                <label>
+                  <input type="radio" name="display" value="pointer" />
+                  <span data-message="displayPointer"></span>
+                </label>
+                <label>
+                  <input type="radio" name="display" value="primary" />
+                  <span data-message="displayPrimary"></span>
+                </label>
+              </div>
+            </div>
+            <div class="row">
+              <span class="label" id="windowPlacement-label" data-message="windowPlacement"></span>
+              <div class="controls segmented" role="radiogroup" aria-labelledby="windowPlacement-label">
+                <label>
+                  <input type="radio" name="windowPlacement" value="top" />
+                  <span data-message="windowPlacementTop"></span>
+                </label>
+                <label>
+                  <input type="radio" name="windowPlacement" value="center" />
+                  <span data-message="windowPlacementCenter"></span>
+                </label>
+                <label>
+                  <input type="radio" name="windowPlacement" value="bottom" />
+                  <span data-message="windowPlacementBottom"></span>
+                </label>
+                <label id="placement-dragged">
+                  <input type="radio" name="windowPlacement" value="dragged" />
+                  <span data-message="windowPlacementDragged"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+          <p class="note" data-message="positionNote"></p>
+          <div class="group">
+            <label class="row">
+              <span class="label" data-message="hideOnBlur"></span>
+              <input class="switch" type="checkbox" role="switch" data-toggle="hideOnBlur" />
+            </label>
+          </div>
+        </section>
+        <section id="panel-about" class="panel" role="tabpanel" aria-labelledby="tab-about" data-panel="about">
+          <div class="group">
+            <div class="row">
+              <span class="label" data-message="repository"></span>
+              <div class="controls">
+                <button id="open-repository" type="button">GitHub <span aria-hidden="true">↗&#xFE0E;</span></button>
+              </div>
+            </div>
+            <div class="row">
+              <span class="label" data-message="feedback"></span>
+              <div class="controls">
+                <button id="open-issues" type="button">Issues <span aria-hidden="true">↗&#xFE0E;</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="legal" lang="en">
+            <p>Copyright © 2026 naoto-kunitake</p>
+            <p>MIT License</p>
+          </div>
+        </section>
+      </div>
+    </main>
+    <dialog
+      id="restore-dialog"
+      class="dialog"
+      tabindex="-1"
+      aria-labelledby="restore-title"
+      aria-describedby="restore-body"
+    >
+      <h2 id="restore-title" data-message="restoreTitle"></h2>
+      <p id="restore-body" data-message="restoreBody"></p>
+      <div class="dialog-actions">
+        <button id="restore-confirm" class="primary" type="button" data-message="restoreAction"></button>
+        <button id="restore-cancel" type="button" data-message="cancel"></button>
+      </div>
+    </dialog>
+  </body>
+</html>

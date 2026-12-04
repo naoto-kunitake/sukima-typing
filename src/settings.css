@@ -1,0 +1,561 @@
+:root {
+  color-scheme: light dark;
+
+  --color-background: #f5f5f7;
+  --color-surface: #ffffff;
+  --color-control: #e9e9ec;
+  --color-control-selected: #ffffff;
+  --color-switch-off: #c7c7cc;
+  --color-switch-knob: #ffffff;
+  --color-border: #d9d9de;
+  --color-text: #1d1d1f;
+  --color-text-secondary: #6e6e73;
+  --color-accent: #007aff;
+  --color-error: #c9302c;
+  --font-ui: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  --font-size-body: 13px;
+  --font-size-note: 11px;
+  --font-size-title: 15px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --radius-surface: 10px;
+  --radius-control: 6px;
+  --control-height: 24px;
+  --row-height: 40px;
+  --preview-height: 112px;
+  --switch-width: 32px;
+  --switch-height: 18px;
+  --switch-inset: 2px;
+  --focus-ring-width: 2px;
+  --sidebar-width: 184px;
+  --range-width: 160px;
+  --dialog-width: 260px;
+  --dialog-button-height: 28px;
+  --radius-dialog: 24px;
+  --color-on-accent: #ffffff;
+  --color-backdrop: rgb(0 0 0 / 30%);
+  --number-width: 64px;
+  --screen-width: 144px;
+  --screen-height: 90px;
+  --range-track-height: 4px;
+  --range-thumb-size: 16px;
+  --icon-size: 16px;
+  --icon-stroke-width: 1.4px;
+  --opacity-disabled: 0.4;
+  --shadow-knob: 0 0 0 1px var(--color-border), 0 1px 2px rgb(0 0 0 / 20%);
+  --tab-height: 28px;
+  --color-sidebar: #ececef;
+
+  color: var(--color-text);
+  background: var(--color-background);
+  font-family: var(--font-ui);
+  font-size: var(--font-size-body);
+}
+
+/* macOSで利用者が選んだアクセントカラーに合わせる。名前は、Rust側がmacOSの設定から読んで渡す */
+:root[data-accent='purple'] {
+  --color-accent: #a550a7;
+}
+
+:root[data-accent='pink'] {
+  --color-accent: #f74f9e;
+}
+
+:root[data-accent='red'] {
+  --color-accent: #e0383e;
+}
+
+:root[data-accent='orange'] {
+  --color-accent: #f7821b;
+}
+
+:root[data-accent='yellow'] {
+  --color-accent: #e5a800;
+}
+
+:root[data-accent='green'] {
+  --color-accent: #62ba46;
+}
+
+:root[data-accent='graphite'] {
+  --color-accent: #8c8c8c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-background: #1e1e1e;
+    --color-sidebar: #262628;
+    --color-surface: #2a2a2c;
+    --color-control: #3a3a3d;
+    --color-control-selected: #636366;
+    --color-switch-off: #545458;
+    --color-border: #3d3d41;
+    --color-text: #f2f2f4;
+    --color-text-secondary: #a1a1a6;
+    --color-error: #ff7b72;
+  }
+}
+
+body {
+  display: grid;
+  /* 幅を指定しないと、右の列が中身に合わせて広がり、ウィンドウからはみ出す */
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  height: 100vh;
+  margin: 0;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-5) var(--space-2);
+  background: var(--color-sidebar);
+  border-right: 1px solid var(--color-border);
+}
+
+.tab {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+  align-items: center;
+  height: var(--tab-height);
+  padding: 0 var(--space-2);
+  text-align: left;
+  background: transparent;
+  border: 0;
+}
+
+.tab[aria-selected='true'] {
+  background: var(--color-control);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  /* 下限を0にしないと、項目が多い区分で、この列がウィンドウの高さより伸びる */
+  min-height: 0;
+}
+
+.preview-area {
+  padding: var(--space-5) var(--space-5) 0;
+}
+
+.preview-area {
+  flex: none;
+}
+
+/* プレビューを上に固定し、項目の側だけをスクロールする。高さの下限を0にしないと、項目がウィンドウの下へはみ出す */
+.panels {
+  flex: 1;
+  min-height: 0;
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  overflow-y: auto;
+}
+
+.group + .group {
+  margin-top: var(--space-4);
+}
+
+/* ディスプレイの中で、ウィンドウが出る場所と大きさを示す図 */
+/* .previewの指定より後に効かせる */
+.preview.diagram {
+  display: grid;
+  place-items: center;
+  background: var(--color-surface);
+}
+
+.screen {
+  position: relative;
+  width: var(--screen-width);
+  height: var(--screen-height);
+  overflow: hidden;
+  background: var(--color-control);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.screen-bar {
+  height: var(--space-1);
+  background: var(--color-border);
+}
+
+/* 幅と高さの割合は、1440×900のディスプレイに対する、ウィンドウの実際の大きさ (400×150、480×180、640×230) の比 */
+.screen-window {
+  position: absolute;
+  left: 50%;
+  width: 33.3%;
+  height: 20%;
+  background: var(--color-text);
+  border-radius: 2px;
+  transform: translateX(-50%);
+}
+
+.screen-window[data-size='small'] {
+  width: 27.8%;
+  height: 16.7%;
+}
+
+.screen-window[data-size='large'] {
+  width: 44.4%;
+  height: 25.6%;
+}
+
+/* カスタムの大きさは、画面側の処理が同じ比で計算して渡す */
+.screen-window[data-size='custom'] {
+  width: var(--custom-width);
+  height: var(--custom-height);
+}
+
+/* 上端・下端からの距離は、Rust側の置き方 (src-tauri/src/placement.rs) と同じ割合 */
+.screen-window[data-placement='top'] {
+  top: 15%;
+}
+
+.screen-window[data-placement='center'],
+.screen-window[data-placement='dragged'] {
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.screen-window[data-placement='bottom'] {
+  bottom: 15%;
+}
+
+/* ドラッグした位置は、この図の中のどこかが分からない。塗らずに破線で示す */
+.screen-window[data-placement='dragged'] {
+  background: transparent;
+  border: 1px dashed var(--color-text);
+}
+
+/* タイピングの行と同じ見た目で、名前を中央に出す。見出しの既定の太さと大きさは使わない */
+.banner .line {
+  justify-content: center;
+  margin: 0;
+  font: inherit;
+}
+
+/* 文を消しても高さは残す。残さないと、区分を切り替えたときに下の項目が動く */
+.note.invisible {
+  visibility: hidden;
+}
+
+.legal {
+  margin-top: var(--space-4);
+  font-size: var(--font-size-note);
+  text-align: center;
+}
+
+.legal p {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-secondary);
+}
+
+/* 知らせの文が、次の枠との間の余白を兼ねる */
+.note + .group {
+  margin-top: var(--space-1);
+}
+
+.preview {
+  display: block;
+  /* ボタンと、名前を出す枠 (div) で、枠線を含めた大きさをそろえる */
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--preview-height);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-surface);
+}
+
+.preview[hidden] {
+  display: none;
+}
+
+.preview .typing {
+  --stats-bottom: var(--space-2);
+
+  width: 100%;
+  height: 100%;
+}
+
+.preview .stats {
+  display: block;
+}
+
+.group {
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-surface);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--row-height);
+  padding: 0 var(--space-3);
+}
+
+.row[hidden] {
+  display: none;
+}
+
+.row + .row {
+  border-top: 1px solid var(--color-border);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.state,
+.note {
+  color: var(--color-text-secondary);
+}
+
+.note {
+  /* 中身が空のときも1行ぶんの高さを保つ。保たないと、知らせが出るたびに下の項目が動く */
+  min-height: 1lh;
+  margin: var(--space-1) var(--space-3) 0;
+  font-size: var(--font-size-note);
+}
+
+.note.error {
+  color: var(--color-error);
+}
+
+button,
+select {
+  height: var(--control-height);
+  padding: 0 var(--space-2);
+  font: inherit;
+  color: inherit;
+  background: var(--color-control);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+button:disabled {
+  color: var(--color-text-secondary);
+}
+
+.shortcut {
+  min-width: calc(var(--control-height) * 5);
+  font-weight: 600;
+}
+
+.shortcut.recording {
+  border-color: var(--color-accent);
+}
+
+.segmented {
+  gap: 0;
+  padding: var(--switch-inset);
+  background: var(--color-control);
+  border-radius: var(--radius-control);
+}
+
+.segmented label {
+  position: relative;
+}
+
+.segmented input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+}
+
+.segmented span {
+  display: flex;
+  align-items: center;
+  height: calc(var(--control-height) - var(--switch-inset) * 2);
+  padding: 0 var(--space-3);
+  border-radius: calc(var(--radius-control) - var(--switch-inset));
+}
+
+.segmented input:checked + span {
+  background: var(--color-control-selected);
+  box-shadow: 0 0 0 1px var(--color-border);
+}
+
+.number {
+  box-sizing: border-box;
+  width: var(--number-width);
+  height: var(--control-height);
+  padding: 0 var(--space-1);
+  font: inherit;
+  color: inherit;
+  text-align: center;
+  background: var(--color-control);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.icon {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.icon .speaker,
+.icon .fill {
+  fill: currentColor;
+}
+
+.icon .stroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: var(--icon-stroke-width);
+}
+
+.icon .wave {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: var(--icon-stroke-width);
+}
+
+/* つまみまでを塗る位置は、画面側の処理が--ratio (0から1) で渡す。つまみの中心に合わせるため、両端でつまみの半分だけ内側に寄せる */
+.range {
+  --ratio: 0;
+  --fill: calc(var(--range-thumb-size) / 2 + (100% - var(--range-thumb-size)) * var(--ratio));
+
+  width: var(--range-width);
+  height: var(--control-height);
+  margin: 0;
+  appearance: none;
+  background: transparent;
+}
+
+.range::-webkit-slider-runnable-track {
+  height: var(--range-track-height);
+  background: linear-gradient(to right, var(--color-accent) var(--fill), var(--color-control) var(--fill));
+  border-radius: calc(var(--range-track-height) / 2);
+}
+
+.range::-webkit-slider-thumb {
+  width: var(--range-thumb-size);
+  height: var(--range-thumb-size);
+  margin-top: calc((var(--range-track-height) - var(--range-thumb-size)) / 2);
+  appearance: none;
+  background: var(--color-switch-knob);
+  border-radius: 50%;
+  box-shadow: var(--shadow-knob);
+}
+
+/* macOSの確認の窓 (ゴミ箱を空にするときの窓) と同じ組み方にする。左寄せの題と本文の下に、幅いっぱいのボタンを縦に並べる */
+.dialog {
+  box-sizing: border-box;
+  width: var(--dialog-width);
+  padding: var(--space-5);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-dialog);
+}
+
+/* 窓そのものにフォーカスを置く。部品ではないので、フォーカスの枠は出さない */
+.dialog:focus {
+  outline: none;
+}
+
+.dialog::backdrop {
+  background: var(--color-backdrop);
+}
+
+.dialog h2 {
+  margin: 0;
+  font-size: var(--font-size-body);
+  font-weight: 700;
+}
+
+/* macOSの確認の窓は、題と本文が同じ大きさで、題だけが太字 */
+.dialog p {
+  margin: var(--space-2) 0 0;
+}
+
+.dialog-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.dialog-actions button {
+  height: var(--dialog-button-height);
+  border: 0;
+  border-radius: calc(var(--dialog-button-height) / 2);
+}
+
+/* 実行のボタン。色は、macOSで利用者が選んだアクセントカラーに合わせる */
+.dialog-actions .primary {
+  font-weight: 600;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+}
+
+/* 頼っている項目がオフのときは、変えても何も起きないことを薄さで示す */
+.controls.disabled {
+  opacity: var(--opacity-disabled);
+}
+
+.switch {
+  position: relative;
+  flex: none;
+  width: var(--switch-width);
+  height: var(--switch-height);
+  margin: 0;
+  appearance: none;
+  background: var(--color-switch-off);
+  border-radius: calc(var(--switch-height) / 2);
+}
+
+.switch::before {
+  content: '';
+  position: absolute;
+  top: var(--switch-inset);
+  left: var(--switch-inset);
+  width: calc(var(--switch-height) - var(--switch-inset) * 2);
+  height: calc(var(--switch-height) - var(--switch-inset) * 2);
+  background: var(--color-switch-knob);
+  border-radius: 50%;
+}
+
+.switch:checked {
+  background: var(--color-accent);
+}
+
+.switch:checked::before {
+  left: calc(var(--switch-width) - var(--switch-height) + var(--switch-inset));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .switch,
+  .switch::before {
+    transition:
+      background-color 0.15s,
+      left 0.15s;
+  }
+}
+
+/* プレビューは、クリックで選んだときも、キーを受ける状態であることを枠で示す */
+.preview:focus,
+:focus-visible,
+.segmented input:focus-visible + span {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+  outline-offset: var(--focus-ring-width);
+}
