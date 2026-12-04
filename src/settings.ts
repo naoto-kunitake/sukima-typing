@@ -70,7 +70,8 @@ function renderMessages(language: Settings['language'], messages: Messages): voi
   document.documentElement.lang = language;
   for (const element of document.querySelectorAll<HTMLElement>('[data-message]')) {
     const key = element.dataset.message;
-    if (isMessageKey(key)) element.textContent = messages[key];
+    // 同じ文を入れ直さない。読み上げのソフトが、変わっていない文を読み直すことがある
+    if (isMessageKey(key) && element.textContent !== messages[key]) element.textContent = messages[key];
   }
   for (const element of document.querySelectorAll<HTMLElement>('[data-message-label]')) {
     const key = element.dataset.messageLabel;
@@ -97,7 +98,8 @@ function renderTabs(): void {
   // プレビューに反映されない区分では、同じ枠に別の内容を出す
   const frame = frameFor(selectedTab);
   previewButton.hidden = frame !== 'preview';
-  previewNote.classList.toggle('invisible', frame !== 'preview');
+  // 保存の失敗は、どの区分を選んでいても、この場所に出す
+  previewNote.classList.toggle('invisible', frame !== 'preview' && errorKey !== 'saveFailed');
   diagram.hidden = frame !== 'diagram';
   banner.hidden = frame !== 'banner';
 }
@@ -170,7 +172,8 @@ function render(): void {
   if (settings === undefined) return;
   const current = settings;
   const messages = MESSAGES[current.language];
-  const errorMessage = errorKey === undefined ? '' : messages[errorKey];
+  const isSaveFailed = errorKey === 'saveFailed';
+  const errorMessage = errorKey === 'shortcutUnavailable' ? messages.shortcutUnavailable : '';
   // アイコンを隠している間だけ、設定画面への戻り方を出す
   const trayNote = current.showTrayIcon ? '' : messages.trayNote;
 
@@ -180,6 +183,9 @@ function render(): void {
   renderTabs();
   renderControls(current);
   preview.applySettings(current);
+  const previewNoteText = isSaveFailed ? messages.saveFailed : messages.previewNote;
+  if (previewNote.textContent !== previewNoteText) previewNote.textContent = previewNoteText;
+  previewNote.classList.toggle('error', isSaveFailed);
   // 名前の枠も、選んだ配色と文字の大きさで出す
   bannerRoot.dataset.theme = previewRoot.dataset.theme ?? '';
   bannerRoot.dataset.textSize = previewRoot.dataset.textSize ?? '';
