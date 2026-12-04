@@ -37,6 +37,7 @@ src-tauri/          Rust側
   src/tray.rs       メニューバーのアイコンとメニュー
   src/system.rs     macOSの設定の読み取り (言語、アクセントカラー) と、ブラウザやFinderを開く操作
   src/settings.rs   設定の型、読み込みと保存
+  src/login_item.rs ログイン時に開くための、macOSの起動エージェントの定義の出し入れ
   src/placement.rs  ディスプレイの中でウィンドウを置く位置の計算
   src/main.rs       起動だけ
   capabilities/     画面側に許可する機能
