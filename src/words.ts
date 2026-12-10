@@ -1,4 +1,6 @@
+import { guideFrom, unitsFromKana } from './romaji';
 import type { WordLength, WordListId } from './settings-model';
+import { JAPANESE } from './words-japanese';
 
 const COMMON = [
   'about',
@@ -525,6 +527,11 @@ const PROGRAMMING = [
 const WORD_LISTS: Record<WordListId, readonly string[]> = {
   common: COMMON,
   programming: PROGRAMMING,
+  japanese: JAPANESE.map(([text]) => text),
+};
+
+const READINGS: Partial<Record<WordListId, ReadonlyMap<string, string>>> = {
+  japanese: new Map(JAPANESE),
 };
 
 const LENGTH_RANGES: Record<WordLength, { min: number; max: number }> = {
@@ -534,7 +541,30 @@ const LENGTH_RANGES: Record<WordLength, { min: number; max: number }> = {
   any: { min: 0, max: Infinity },
 };
 
+// 読みを打つリストは、単語のほかに句と短い文を持つ。英単語の区切りのままだと、句と文がすべてlongに入る。
+// 単語、句、文がおおよそ分かれる打数で区切る
+const READING_LENGTH_RANGES: Record<WordLength, { min: number; max: number }> = {
+  short: { min: 0, max: 6 },
+  medium: { min: 7, max: 12 },
+  long: { min: 13, max: Infinity },
+  any: { min: 0, max: Infinity },
+};
+
+export function readingsOf(list: WordListId): ReadonlyMap<string, string> | undefined {
+  return READINGS[list];
+}
+
+// 単語の長さは、打つキーの数で数える。読みを打つ単語は、ガイドに出す綴りの長さになる
+function keyCount(word: string, readings: ReadonlyMap<string, string> | undefined): number {
+  const kana = readings?.get(word);
+  return kana === undefined ? word.length : guideFrom(unitsFromKana(kana), '').length;
+}
+
 export function selectWords(list: WordListId, length: WordLength): readonly string[] {
-  const { min, max } = LENGTH_RANGES[length];
-  return WORD_LISTS[list].filter((word) => word.length >= min && word.length <= max);
+  const readings = readingsOf(list);
+  const { min, max } = (readings === undefined ? LENGTH_RANGES : READING_LENGTH_RANGES)[length];
+  return WORD_LISTS[list].filter((word) => {
+    const count = keyCount(word, readings);
+    return count >= min && count <= max;
+  });
 }

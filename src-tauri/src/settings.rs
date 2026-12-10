@@ -24,7 +24,8 @@ macro_rules! choice {
 choice!(Language { En, Ja });
 choice!(WordList {
     Common,
-    Programming
+    Programming,
+    Japanese
 });
 choice!(WordLength {
     Short,

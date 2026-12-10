@@ -3,7 +3,7 @@ export const DEFAULT_SHORTCUT = 'Control+Alt+Space';
 // 選択肢を持つ項目と、その選択肢。Rust側の同じ名前の型 (src-tauri/src/settings.rs) と同じ並び
 export const CHOICES = {
   language: ['en', 'ja'],
-  wordList: ['common', 'programming'],
+  wordList: ['common', 'programming', 'japanese'],
   wordLength: ['short', 'medium', 'long', 'any'],
   capitalMix: ['off', 'few', 'some', 'many'],
   numberMix: ['off', 'few', 'some', 'many'],
