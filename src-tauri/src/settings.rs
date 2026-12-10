@@ -134,6 +134,8 @@ pub struct Settings {
     pub capital_mix: Mix,
     pub number_mix: Mix,
     pub symbol_mix: Mix,
+    pub show_kana: bool,
+    pub show_romaji: bool,
 
     pub miss_behavior: MissBehavior,
     pub restart_key: RestartKey,
@@ -191,6 +193,8 @@ impl Default for Settings {
             capital_mix: Mix::Off,
             number_mix: Mix::Off,
             symbol_mix: Mix::Off,
+            show_kana: false,
+            show_romaji: true,
             miss_behavior: MissBehavior::Stop,
             restart_key: RestartKey::Tab,
             skip_spaces: false,

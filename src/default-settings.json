@@ -6,6 +6,8 @@
   "capitalMix": "off",
   "numberMix": "off",
   "symbolMix": "off",
+  "showKana": false,
+  "showRomaji": true,
   "missBehavior": "stop",
   "restartKey": "tab",
   "skipSpaces": false,

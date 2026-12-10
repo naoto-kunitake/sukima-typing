@@ -73,7 +73,17 @@
         <button id="preview" class="preview" type="button" aria-describedby="preview-note">
           <span class="typing">
             <span class="line">
-              <span class="done"></span><span class="cursor mark"></span><span class="ahead"></span>
+              <span class="done"></span
+              ><span class="cursor"
+                ><span class="cursor-text"></span
+                ><span class="reading"
+                  ><span class="kana"
+                    ><span class="kana-done"></span><span class="kana-cursor"></span
+                    ><span class="kana-ahead"></span></span
+                  ><span class="romaji"
+                    ><span class="romaji-done"></span><span class="romaji-cursor"></span
+                    ><span class="romaji-ahead"></span></span></span></span
+              ><span class="ahead"></span>
             </span>
             <span class="stats"></span>
           </span>
@@ -172,6 +182,7 @@
                 <select id="word-list" data-choice="wordList">
                   <option value="common" data-message="wordListCommon"></option>
                   <option value="programming" data-message="wordListProgramming"></option>
+                  <option value="japanese" data-message="wordListJapanese"></option>
                 </select>
               </div>
             </div>
@@ -195,6 +206,28 @@
                   <span data-message="wordLengthAny"></span>
                 </label>
               </div>
+            </div>
+          </div>
+          <div class="group">
+            <div class="row">
+              <span class="label" id="showKana-label" data-message="showKana"></span>
+              <input
+                class="switch"
+                type="checkbox"
+                role="switch"
+                aria-labelledby="showKana-label"
+                data-toggle="showKana"
+              />
+            </div>
+            <div class="row">
+              <span class="label" id="showRomaji-label" data-message="showRomaji"></span>
+              <input
+                class="switch"
+                type="checkbox"
+                role="switch"
+                aria-labelledby="showRomaji-label"
+                data-toggle="showRomaji"
+              />
             </div>
           </div>
           <div class="group">

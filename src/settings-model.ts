@@ -31,6 +31,8 @@ type Choices = { [Key in ChoiceKey]: (typeof CHOICES)[Key][number] };
 export const TOGGLE_KEYS = [
   'keySound',
   'missSound',
+  'showKana',
+  'showRomaji',
   'skipSpaces',
   'showMiss',
   'shakeOnMiss',
@@ -76,6 +78,8 @@ export const DEFAULT_SETTINGS: Settings = {
   capitalMix: 'off',
   numberMix: 'off',
   symbolMix: 'off',
+  showKana: false,
+  showRomaji: true,
   missBehavior: 'stop',
   restartKey: 'tab',
   skipSpaces: false,

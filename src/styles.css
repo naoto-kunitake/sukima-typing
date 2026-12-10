@@ -7,6 +7,7 @@
   --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
   --font-size-typing: 22px;
   --font-size-stats: 12px;
+  --font-size-reading: 16px;
   --cursor-line-width: 2px;
   --stats-bottom: 16px;
   --font-weight-typing: 400;
@@ -40,11 +41,13 @@
 
 .typing[data-text-size='small'] {
   --font-size-typing: 18px;
+  --font-size-reading: 14px;
 }
 
 .typing[data-text-size='large'] {
   --font-size-typing: 28px;
   --font-size-stats: 14px;
+  --font-size-reading: 20px;
 }
 
 .typing[data-weight='light'] {
@@ -75,6 +78,8 @@ body.typing {
 
 .line {
   display: flex;
+  /* 下に出す読みの高さのぶん、行を上へ寄せる。寄せないと、表記の行だけが中央に来て、読みを含めたまとまりが下へずれる */
+  margin-bottom: var(--reading-height, 0);
   white-space: pre;
 }
 
@@ -101,8 +106,54 @@ body.typing {
 }
 
 /* 示し方を変えても行の高さが変わらないように、下線の場所は常に取っておく */
-.cursor {
+.cursor,
+.kana-cursor,
+.romaji-cursor {
   border-bottom: var(--cursor-line-width) solid transparent;
+}
+
+.cursor {
+  position: relative;
+}
+
+/* 行の流れの外に置く。流れの中に置くと、読みの幅で打つ位置がずれ、行の高さも変わる */
+.reading {
+  position: absolute;
+  /* 打つ位置の下線に重ならないように、線の幅のぶん離す */
+  top: calc(100% + var(--cursor-line-width) * 2);
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  transform: translateX(-50%);
+  /* 打つ位置の色 (ミスの色、背景と入れ替えた色) を引き継ぐと、読めなくなる */
+  color: var(--color-text);
+  font-size: var(--font-size-reading);
+}
+
+/* 行の中の要素のままだと、下線が行の高さに数えられず、下の行や成績の行に重なる */
+.kana-cursor,
+.romaji-cursor {
+  display: inline-block;
+}
+
+/* 打っている間に見る行なので、表記と同じ大きさにする */
+.kana {
+  font-size: var(--font-size-typing);
+}
+
+.kana-done,
+.romaji-done {
+  color: var(--color-text-done);
+}
+
+.typing[data-done='faint'] .kana-done,
+.typing[data-done='faint'] .romaji-done {
+  color: var(--color-text-done-faint);
+}
+
+.typing[data-done='hidden'] .kana-done,
+.typing[data-done='hidden'] .romaji-done {
+  visibility: hidden;
 }
 
 .typing[data-cursor='underline'] .mark {
