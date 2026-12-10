@@ -54,6 +54,32 @@ describe('createSession', () => {
     expect(repeated).toEqual([]);
   });
 
+  it('打ったばかりの単語を、少し後にも並べない', () => {
+    // 6語のリストでは、直前の3語と重ならない。乱数が常に同じ値でも、同じ単語が1語おきに出ないことを見る
+    const alwaysFirst = () => 0;
+    const list = ['one', 'two', 'three', 'four', 'five', 'six'];
+    const words = createSession(plainRules(list), alwaysFirst).ahead.trim().split(' ');
+
+    const repeated = words.filter((word, index) => words.slice(Math.max(0, index - 3), index).includes(word));
+    expect(repeated).toEqual([]);
+  });
+
+  it('打ち進めて足された単語も、打ったばかりの単語と重ならない', () => {
+    const list = ['one', 'two', 'three', 'four', 'five', 'six'];
+    const rules = plainRules(list);
+    const alwaysFirst = () => 0;
+    let session = createSession(rules, alwaysFirst);
+    let typed = '';
+    for (let count = 0; count < 200; count += 1) {
+      typed += session.ahead.charAt(0);
+      session = press(session, session.ahead.charAt(0), rules, alwaysFirst);
+    }
+    const words = `${typed}${session.ahead}`.trim().split(' ');
+
+    const repeated = words.filter((word, index) => words.slice(Math.max(0, index - 3), index).includes(word));
+    expect(repeated).toEqual([]);
+  });
+
   it('単語が1つだけでも並べられる', () => {
     const session = createSession(plainRules(['solo']), sequence());
 

@@ -2,7 +2,7 @@ export type Session = {
   done: string;
   ahead: string;
   missed: boolean;
-  lastWord: string;
+  recentWords: readonly string[];
   typedCount: number;
   missCount: number;
   wordCount: number;
@@ -58,9 +58,15 @@ export function plainRules(words: readonly string[]): Rules {
   return { words, capitalRate: 0, numberRate: 0, symbolRate: 0, advancesOnMiss: false, skipsSpaces: false };
 }
 
-function pickWord(words: readonly string[], previous: string, random: Random): string {
-  // 直前と同じ単語を除く。除くと1つも残らないとき (1語だけ、全部同じ単語) は、除かずに選ぶ
-  const others = words.filter((word) => word !== previous);
+// 最近並べた単語として覚えておく数。リストの半分にする。
+// 直前の1語だけだと、2〜3語前に打った単語がまた出る。全部を覚えると、選べる単語が残らない
+function recentLimit(words: readonly string[]): number {
+  return Math.floor(words.length / 2);
+}
+
+function pickWord(words: readonly string[], recent: readonly string[], random: Random): string {
+  // 最近並べた単語を除く。除くと1つも残らないとき (1語だけ、全部同じ単語) は、除かずに選ぶ
+  const others = words.filter((word) => !recent.includes(word));
   const candidates = others.length > 0 ? others : words;
   const word = candidates[Math.floor(random() * candidates.length)];
   if (word === undefined) {
@@ -82,15 +88,18 @@ function decorate(word: string, rules: Rules, random: Random): string {
 }
 
 function fill(session: Session, rules: Rules, random: Random): Session {
-  let { ahead, lastWord } = session;
+  let { ahead, recentWords } = session;
+  const limit = recentLimit(rules.words);
   while (ahead.length < AHEAD_MIN_LENGTH) {
     if (rules.numberRate > 0 && random() < rules.numberRate) {
       ahead += `${String(Math.floor(random() * NUMBER_MAX))} `;
     }
-    lastWord = pickWord(rules.words, lastWord, random);
-    ahead += `${decorate(lastWord, rules, random)} `;
+    const word = pickWord(rules.words, recentWords, random);
+    // limitが0のときのslice(-0)は、全部を残す
+    recentWords = limit === 0 ? [] : [...recentWords, word].slice(-limit);
+    ahead += `${decorate(word, rules, random)} `;
   }
-  return { ...session, ahead, lastWord };
+  return { ...session, ahead, recentWords };
 }
 
 export function createSession(rules: Rules, random: Random = Math.random): Session {
@@ -98,7 +107,7 @@ export function createSession(rules: Rules, random: Random = Math.random): Sessi
     done: '',
     ahead: '',
     missed: false,
-    lastWord: '',
+    recentWords: [],
     typedCount: 0,
     missCount: 0,
     wordCount: 0,
