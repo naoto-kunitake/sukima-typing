@@ -108,21 +108,39 @@
                 ></button>
               </div>
             </div>
-            <label class="row">
-              <span class="label" data-message="showTrayIcon"></span>
-              <input class="switch" type="checkbox" role="switch" data-toggle="showTrayIcon" />
-            </label>
-            <label class="row">
-              <span class="label" data-message="showDockIcon"></span>
-              <input class="switch" type="checkbox" role="switch" data-toggle="showDockIcon" />
-            </label>
+            <div class="row">
+              <span class="label" id="showTrayIcon-label" data-message="showTrayIcon"></span>
+              <input
+                class="switch"
+                type="checkbox"
+                role="switch"
+                aria-labelledby="showTrayIcon-label"
+                data-toggle="showTrayIcon"
+              />
+            </div>
+            <div class="row">
+              <span class="label" id="showDockIcon-label" data-message="showDockIcon"></span>
+              <input
+                class="switch"
+                type="checkbox"
+                role="switch"
+                aria-labelledby="showDockIcon-label"
+                data-toggle="showDockIcon"
+              />
+            </div>
           </div>
           <p id="shortcut-note" class="note" aria-live="polite"></p>
           <div class="group">
-            <label class="row">
-              <span class="label" data-message="launchAtLogin"></span>
-              <input class="switch" type="checkbox" role="switch" data-toggle="launchAtLogin" />
-            </label>
+            <div class="row">
+              <span class="label" id="launchAtLogin-label" data-message="launchAtLogin"></span>
+              <input
+                class="switch"
+                type="checkbox"
+                role="switch"
+                aria-labelledby="launchAtLogin-label"
+                data-toggle="launchAtLogin"
+              />
+            </div>
             <div class="row">
               <span class="label" id="language-label" data-message="language"></span>
               <div class="controls segmented" role="radiogroup" aria-labelledby="language-label">
@@ -260,14 +278,26 @@
                 </label>
               </div>
             </div>
-            <label class="row">
-              <span class="label" data-message="showMiss"></span>
-              <input class="switch" type="checkbox" role="switch" data-toggle="showMiss" />
-            </label>
-            <label class="row">
-              <span class="label" data-message="shakeOnMiss"></span>
-              <input class="switch" type="checkbox" role="switch" data-toggle="shakeOnMiss" />
-            </label>
+            <div class="row">
+              <span class="label" id="showMiss-label" data-message="showMiss"></span>
+              <input
+                class="switch"
+                type="checkbox"
+                role="switch"
+                aria-labelledby="showMiss-label"
+                data-toggle="showMiss"
+              />
+            </div>
+            <div class="row">
+              <span class="label" id="shakeOnMiss-label" data-message="shakeOnMiss"></span>
+              <input
+                class="switch"
+                type="checkbox"
+                role="switch"
+                aria-labelledby="shakeOnMiss-label"
+                data-toggle="shakeOnMiss"
+              />
+            </div>
           </div>
           <div class="group">
             <div class="row">
@@ -287,26 +317,50 @@
                 </label>
               </div>
             </div>
-            <label class="row">
-              <span class="label" data-message="keepSession"></span>
-              <input class="switch" type="checkbox" role="switch" data-toggle="keepSession" />
-            </label>
-            <label class="row">
-              <span class="label" data-message="skipSpaces"></span>
-              <input class="switch" type="checkbox" role="switch" data-toggle="skipSpaces" />
-            </label>
+            <div class="row">
+              <span class="label" id="keepSession-label" data-message="keepSession"></span>
+              <input
+                class="switch"
+                type="checkbox"
+                role="switch"
+                aria-labelledby="keepSession-label"
+                data-toggle="keepSession"
+              />
+            </div>
+            <div class="row">
+              <span class="label" id="skipSpaces-label" data-message="skipSpaces"></span>
+              <input
+                class="switch"
+                type="checkbox"
+                role="switch"
+                aria-labelledby="skipSpaces-label"
+                data-toggle="skipSpaces"
+              />
+            </div>
           </div>
         </section>
         <section id="panel-sound" class="panel" role="tabpanel" aria-labelledby="tab-sound" data-panel="sound">
           <div class="group">
-            <label class="row">
-              <span class="label" data-message="keySound"></span>
-              <input class="switch" type="checkbox" role="switch" data-toggle="keySound" />
-            </label>
-            <label class="row">
-              <span class="label" data-message="missSound"></span>
-              <input class="switch" type="checkbox" role="switch" data-toggle="missSound" />
-            </label>
+            <div class="row">
+              <span class="label" id="keySound-label" data-message="keySound"></span>
+              <input
+                class="switch"
+                type="checkbox"
+                role="switch"
+                aria-labelledby="keySound-label"
+                data-toggle="keySound"
+              />
+            </div>
+            <div class="row">
+              <span class="label" id="missSound-label" data-message="missSound"></span>
+              <input
+                class="switch"
+                type="checkbox"
+                role="switch"
+                aria-labelledby="missSound-label"
+                data-toggle="missSound"
+              />
+            </div>
             <div class="row">
               <label class="label" for="range-soundVolume" data-message="soundVolume"></label>
               <div class="controls" data-requires="keySound missSound">
@@ -474,22 +528,40 @@
             </div>
           </div>
           <div class="group">
-            <label class="row">
-              <span class="label" data-message="smoothMotion"></span>
-              <input class="switch" type="checkbox" role="switch" data-toggle="smoothMotion" />
-            </label>
-            <label class="row">
-              <span class="label" data-message="openAnimation"></span>
-              <input class="switch" type="checkbox" role="switch" data-toggle="openAnimation" />
-            </label>
+            <div class="row">
+              <span class="label" id="smoothMotion-label" data-message="smoothMotion"></span>
+              <input
+                class="switch"
+                type="checkbox"
+                role="switch"
+                aria-labelledby="smoothMotion-label"
+                data-toggle="smoothMotion"
+              />
+            </div>
+            <div class="row">
+              <span class="label" id="openAnimation-label" data-message="openAnimation"></span>
+              <input
+                class="switch"
+                type="checkbox"
+                role="switch"
+                aria-labelledby="openAnimation-label"
+                data-toggle="openAnimation"
+              />
+            </div>
           </div>
         </section>
         <section id="panel-stats" class="panel" role="tabpanel" aria-labelledby="tab-stats" data-panel="stats">
           <div class="group">
-            <label class="row">
-              <span class="label" data-message="showSpeed"></span>
-              <input class="switch" type="checkbox" role="switch" data-toggle="showSpeed" />
-            </label>
+            <div class="row">
+              <span class="label" id="showSpeed-label" data-message="showSpeed"></span>
+              <input
+                class="switch"
+                type="checkbox"
+                role="switch"
+                aria-labelledby="showSpeed-label"
+                data-toggle="showSpeed"
+              />
+            </div>
             <div class="row">
               <span class="label" id="speedUnit-label" data-message="speedUnit"></span>
               <div
@@ -508,26 +580,56 @@
                 </label>
               </div>
             </div>
-            <label class="row">
-              <span class="label" data-message="showAccuracy"></span>
-              <input class="switch" type="checkbox" role="switch" data-toggle="showAccuracy" />
-            </label>
-            <label class="row">
-              <span class="label" data-message="showMisses"></span>
-              <input class="switch" type="checkbox" role="switch" data-toggle="showMisses" />
-            </label>
-            <label class="row">
-              <span class="label" data-message="showKeystrokes"></span>
-              <input class="switch" type="checkbox" role="switch" data-toggle="showKeystrokes" />
-            </label>
-            <label class="row">
-              <span class="label" data-message="showWords"></span>
-              <input class="switch" type="checkbox" role="switch" data-toggle="showWords" />
-            </label>
-            <label class="row">
-              <span class="label" data-message="showTime"></span>
-              <input class="switch" type="checkbox" role="switch" data-toggle="showTime" />
-            </label>
+            <div class="row">
+              <span class="label" id="showAccuracy-label" data-message="showAccuracy"></span>
+              <input
+                class="switch"
+                type="checkbox"
+                role="switch"
+                aria-labelledby="showAccuracy-label"
+                data-toggle="showAccuracy"
+              />
+            </div>
+            <div class="row">
+              <span class="label" id="showMisses-label" data-message="showMisses"></span>
+              <input
+                class="switch"
+                type="checkbox"
+                role="switch"
+                aria-labelledby="showMisses-label"
+                data-toggle="showMisses"
+              />
+            </div>
+            <div class="row">
+              <span class="label" id="showKeystrokes-label" data-message="showKeystrokes"></span>
+              <input
+                class="switch"
+                type="checkbox"
+                role="switch"
+                aria-labelledby="showKeystrokes-label"
+                data-toggle="showKeystrokes"
+              />
+            </div>
+            <div class="row">
+              <span class="label" id="showWords-label" data-message="showWords"></span>
+              <input
+                class="switch"
+                type="checkbox"
+                role="switch"
+                aria-labelledby="showWords-label"
+                data-toggle="showWords"
+              />
+            </div>
+            <div class="row">
+              <span class="label" id="showTime-label" data-message="showTime"></span>
+              <input
+                class="switch"
+                type="checkbox"
+                role="switch"
+                aria-labelledby="showTime-label"
+                data-toggle="showTime"
+              />
+            </div>
           </div>
           <div class="group">
             <div class="row">
@@ -629,10 +731,16 @@
           </div>
           <p class="note" data-message="positionNote"></p>
           <div class="group">
-            <label class="row">
-              <span class="label" data-message="hideOnBlur"></span>
-              <input class="switch" type="checkbox" role="switch" data-toggle="hideOnBlur" />
-            </label>
+            <div class="row">
+              <span class="label" id="hideOnBlur-label" data-message="hideOnBlur"></span>
+              <input
+                class="switch"
+                type="checkbox"
+                role="switch"
+                aria-labelledby="hideOnBlur-label"
+                data-toggle="hideOnBlur"
+              />
+            </div>
           </div>
         </section>
         <section id="panel-about" class="panel" role="tabpanel" aria-labelledby="tab-about" data-panel="about">
