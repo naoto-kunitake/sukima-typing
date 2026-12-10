@@ -508,8 +508,9 @@ button:disabled {
   background: var(--color-accent);
 }
 
-/* 頼っている項目がオフのときは、変えても何も起きないことを薄さで示す */
-.controls.disabled {
+/* 変えても何も起きない項目は、薄さで示す (頼っている項目がオフのとき、選んだリストで働かないとき) */
+.controls.disabled,
+.row.disabled .switch {
   opacity: var(--opacity-disabled);
 }
 

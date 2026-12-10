@@ -209,7 +209,7 @@
             </div>
           </div>
           <div class="group">
-            <div class="row">
+            <div class="row" data-reading="on">
               <span class="label" id="showKana-label" data-message="showKana"></span>
               <input
                 class="switch"
@@ -219,7 +219,7 @@
                 data-toggle="showKana"
               />
             </div>
-            <div class="row">
+            <div class="row" data-reading="on">
               <span class="label" id="showRomaji-label" data-message="showRomaji"></span>
               <input
                 class="switch"
@@ -233,7 +233,7 @@
           <div class="group">
             <div class="row">
               <span class="label" id="capitalMix-label" data-message="capitalMix"></span>
-              <div class="controls segmented" role="radiogroup" aria-labelledby="capitalMix-label">
+              <div class="controls segmented" role="radiogroup" aria-labelledby="capitalMix-label" data-reading="off">
                 <label>
                   <input type="radio" name="capitalMix" value="off" />
                   <span data-message="capitalMixOff"></span>
@@ -254,7 +254,7 @@
             </div>
             <div class="row">
               <span class="label" id="numberMix-label" data-message="numberMix"></span>
-              <div class="controls segmented" role="radiogroup" aria-labelledby="numberMix-label">
+              <div class="controls segmented" role="radiogroup" aria-labelledby="numberMix-label" data-reading="off">
                 <label>
                   <input type="radio" name="numberMix" value="off" />
                   <span data-message="numberMixOff"></span>
@@ -275,7 +275,7 @@
             </div>
             <div class="row">
               <span class="label" id="symbolMix-label" data-message="symbolMix"></span>
-              <div class="controls segmented" role="radiogroup" aria-labelledby="symbolMix-label">
+              <div class="controls segmented" role="radiogroup" aria-labelledby="symbolMix-label" data-reading="off">
                 <label>
                   <input type="radio" name="symbolMix" value="off" />
                   <span data-message="symbolMixOff"></span>
@@ -360,7 +360,7 @@
                 data-toggle="keepSession"
               />
             </div>
-            <div class="row">
+            <div class="row" data-reading="off">
               <span class="label" id="skipSpaces-label" data-message="skipSpaces"></span>
               <input
                 class="switch"

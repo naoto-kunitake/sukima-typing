@@ -17,6 +17,7 @@ import {
 import { createShortcutRecorder } from './shortcut-recorder';
 import { playKeySound } from './sound';
 import { createTypingView } from './typing-view';
+import { readingsOf } from './words';
 
 // Rust側の`update_settings`が、ホットキーを登録できなかったときに返す値
 const SHORTCUT_UNAVAILABLE = 'shortcut-unavailable';
@@ -38,6 +39,7 @@ const toggles = Array.from(document.querySelectorAll<HTMLInputElement>('input[da
 const numbers = Array.from(document.querySelectorAll<HTMLInputElement>('input[data-number]'));
 const customSizeRow = getElement('custom-size');
 const dependents = Array.from(document.querySelectorAll<HTMLElement>('[data-requires]'));
+const readingDependents = Array.from(document.querySelectorAll<HTMLElement>('[data-reading]'));
 const previewButton = getButton('preview');
 const previewRoot = getTypingRoot(previewButton);
 const previewNote = getElement('preview-note');
@@ -130,15 +132,26 @@ function renderDiagram(current: Settings): void {
   );
 }
 
+function setDisabled(container: HTMLElement, isDisabled: boolean): void {
+  container.classList.toggle('disabled', isDisabled);
+  for (const input of container.querySelectorAll('input')) {
+    input.disabled = isDisabled;
+  }
+}
+
 // 頼っている項目がどれもオフのときは、変えても何も起きないので、選べなくする
 function renderDependents(current: Settings): void {
   for (const container of dependents) {
     const keys = (container.dataset.requires ?? '').split(' ').filter(isToggleKey);
-    const isDisabled = !keys.some((key) => current[key]);
-    container.classList.toggle('disabled', isDisabled);
-    for (const input of container.querySelectorAll('input')) {
-      input.disabled = isDisabled;
-    }
+    setDisabled(container, !keys.some((key) => current[key]));
+  }
+}
+
+// 読みを打つリストだけで働く項目 (on) と、そうでないリストだけで働く項目 (off) を、働かないときは選べなくする
+function renderReadingDependents(current: Settings): void {
+  const hasReadings = readingsOf(current.wordList) !== undefined;
+  for (const container of readingDependents) {
+    setDisabled(container, (container.dataset.reading === 'on') !== hasReadings);
   }
 }
 
@@ -166,6 +179,7 @@ function renderControls(current: Settings): void {
   customSizeRow.hidden = current.windowSize !== 'custom';
   renderDiagram(current);
   renderDependents(current);
+  renderReadingDependents(current);
 }
 
 function render(): void {
