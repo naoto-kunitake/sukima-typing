@@ -105,32 +105,32 @@ body.typing {
   border-bottom: var(--cursor-line-width) solid transparent;
 }
 
-.typing[data-cursor='underline'] .cursor {
+.typing[data-cursor='underline'] .mark {
   border-bottom-color: var(--color-text);
 }
 
-.typing[data-cursor='box'] .cursor {
+.typing[data-cursor='box'] .mark {
   box-shadow: inset 0 0 0 var(--cursor-line-width) var(--color-text);
 }
 
-.typing[data-cursor='block'] .cursor {
+.typing[data-cursor='block'] .mark {
   color: var(--color-background);
   background: var(--color-text);
 }
 
-.typing .cursor.missed {
+.typing .mark.missed {
   color: var(--color-miss);
 }
 
-.typing[data-cursor='underline'] .cursor.missed {
+.typing[data-cursor='underline'] .mark.missed {
   border-bottom-color: var(--color-miss);
 }
 
-.typing[data-cursor='box'] .cursor.missed {
+.typing[data-cursor='box'] .mark.missed {
   box-shadow: inset 0 0 0 var(--cursor-line-width) var(--color-miss);
 }
 
-.typing[data-cursor='block'] .cursor.missed {
+.typing[data-cursor='block'] .mark.missed {
   color: var(--color-background);
   background: var(--color-miss);
 }
