@@ -23,7 +23,9 @@ src/                画面側 (TypeScriptとCSS)
   shortcut-recorder.ts ホットキーを記録するボタンの動き
   typing-view.ts    タイピングの表示。キーを受けて入力の状態を進め、画面に反映する。2つの画面が使う
   typing.ts         入力の状態と、その進め方。DOMにもTauriにも依存しない
-  words.ts          単語のリストと、長さでの絞り込み
+  words.ts          英単語のリストと、長さでの絞り込み
+  words-japanese.ts 日本語の単語・句・短い文のリスト (表記と読みの組)
+  romaji.ts         かなをローマ字の綴りの候補に区切る処理と、ガイドに出す綴り。DOMにもTauriにも依存しない
   settings-model.ts 設定の型と既定値、ホットキーの表記の変換。DOMにもTauriにも依存しない
   default-settings.json 既定の設定の見本。Rust側と画面側のテストが読み、2つの既定がずれていないかを確かめる
   settings-messages.ts 設定画面の文言 (英語と日本語)
@@ -58,7 +60,7 @@ src-tauri/          Rust側
 
 ## 依存の向き
 
-- `typing.ts`、`words.ts`、`settings-model.ts`は、DOMにもTauriにも依存しない。`typing-view.ts`と、2つの画面の配線 (`main.ts`、`settings.ts`) がそれらを使う
+- `typing.ts`、`words.ts`、`romaji.ts`、`settings-model.ts`は、DOMにもTauriにも依存しない。`typing-view.ts`と、2つの画面の配線 (`main.ts`、`settings.ts`) がそれらを使う
 - 画面に依存しない処理が増えたら、同じく何にも依存しないファイルに置く
 
 ## 置き場所の判断

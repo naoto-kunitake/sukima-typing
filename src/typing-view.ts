@@ -1,7 +1,18 @@
+import { guideFrom } from './romaji';
 import type { Language, Settings } from './settings-model';
 import { playKeySound, playMissSound } from './sound';
-import { charFromKey, createSession, press, resetCounts, type Rules, type Stats, stats, visibleAhead } from './typing';
-import { selectWords } from './words';
+import {
+  charFromKey,
+  createSession,
+  firstWord,
+  press,
+  resetCounts,
+  type Rules,
+  type Stats,
+  stats,
+  visibleAhead,
+} from './typing';
+import { readingsOf, selectWords } from './words';
 
 type KeyInput = {
   key: string;
@@ -57,6 +68,7 @@ const PERCENT = 100;
 const MS_PER_SECOND = 1000;
 const SECONDS_PER_MINUTE = 60;
 const SLIDE_DURATION_MS = 90;
+const SLIDE_CHAR = '1ch + var(--letter-spacing)';
 const SHAKE_DURATION_MS = 160;
 const APPEAR_DURATION_MS = 140;
 // 時間と速度は、打っていない間も進む。1秒ごとに表示を更新する
@@ -79,6 +91,7 @@ function find(root: HTMLElement, selector: string): HTMLElement {
 function rulesFrom(settings: Settings): Rules {
   return {
     words: selectWords(settings.wordList, settings.wordLength),
+    readings: readingsOf(settings.wordList),
     capitalRate: MIX_RATES[settings.capitalMix],
     numberRate: MIX_RATES[settings.numberMix],
     symbolRate: MIX_RATES[settings.symbolMix],
@@ -97,6 +110,16 @@ export function createTypingView(root: HTMLElement, initial: Settings): TypingVi
   const lineElement = find(root, '.line');
   const doneElement = find(root, '.done');
   const cursorElement = find(root, '.cursor');
+  const cursorTextElement = find(root, '.cursor-text');
+  const kanaElement = find(root, '.kana');
+  const kanaDoneElement = find(root, '.kana-done');
+  const kanaCursorElement = find(root, '.kana-cursor');
+  const kanaAheadElement = find(root, '.kana-ahead');
+  const readingElement = find(root, '.reading');
+  const romajiElement = find(root, '.romaji');
+  const romajiDoneElement = find(root, '.romaji-done');
+  const romajiCursorElement = find(root, '.romaji-cursor');
+  const romajiAheadElement = find(root, '.romaji-ahead');
   const aheadElement = find(root, '.ahead');
   const statsElement = find(root, '.stats');
   const darkScheme = window.matchMedia('(prefers-color-scheme: dark)');
@@ -140,6 +163,40 @@ export function createTypingView(root: HTMLElement, initial: Settings): TypingVi
     statsElement.textContent = statsText();
   };
 
+  const renderReading = (): void => {
+    const { reading } = session;
+    kanaElement.hidden = reading === undefined || !settings.showKana;
+    romajiElement.hidden = reading === undefined || !settings.showRomaji;
+    kanaDoneElement.textContent = reading?.kanaDone ?? '';
+    const [unit, ...rest] = reading?.units ?? [];
+    kanaCursorElement.textContent = unit?.kana ?? '';
+    kanaAheadElement.textContent = rest.map((ahead) => ahead.kana).join('');
+    romajiDoneElement.textContent = reading?.romajiDone ?? '';
+    const guide = reading === undefined ? '' : guideFrom(reading.units, reading.typed);
+    romajiCursorElement.textContent = guide.charAt(0);
+    romajiAheadElement.textContent = guide.slice(1);
+  };
+
+  // 出している行のうち、押すキーにいちばん近いものに印を付ける。ローマ字、かな、単語の順
+  const markedElement = (): HTMLElement => {
+    if (session.reading === undefined) return cursorElement;
+    if (settings.showRomaji) return romajiCursorElement;
+    return settings.showKana ? kanaCursorElement : cursorElement;
+  };
+
+  const renderMark = (): void => {
+    const marked = markedElement();
+    const isMissed = session.missed && settings.showMiss;
+    for (const element of [cursorElement, kanaCursorElement, romajiCursorElement]) {
+      element.classList.toggle('mark', element === marked);
+      element.classList.toggle('missed', element === marked && isMissed);
+    }
+    const readingRect = readingElement.getBoundingClientRect();
+    // 読みを出していないときは寄せない。高さが0でも、打つ位置との間隔のぶんだけ下端が離れている
+    const overhang = readingRect.height === 0 ? 0 : readingRect.bottom - cursorElement.getBoundingClientRect().bottom;
+    root.style.setProperty('--reading-height', `${String(overhang)}px`);
+  };
+
   const render = (): void => {
     root.dataset.theme = themeName();
     root.dataset.textSize = settings.textSize;
@@ -151,22 +208,30 @@ export function createTypingView(root: HTMLElement, initial: Settings): TypingVi
     root.dataset.stats = settings.statsPosition;
     const ahead = aheadText();
     doneElement.textContent = session.done;
-    cursorElement.textContent = ahead.charAt(0);
-    cursorElement.classList.toggle('missed', session.missed && settings.showMiss);
-    aheadElement.textContent = ahead.slice(1);
+    const cursor = session.reading === undefined ? ahead.charAt(0) : firstWord(ahead);
+    cursorTextElement.textContent = cursor;
+    aheadElement.textContent = ahead.slice(cursor.length);
+    renderReading();
+    renderMark();
     renderStats();
   };
 
   const isMoving = (): boolean => !reducedMotion.matches;
 
-  // 1文字ぶん右にずらした位置から、元の位置へ動かす。文字が左へ流れて見える
-  const slide = (): void => {
-    if (!settings.smoothMotion || !isMoving()) return;
-    lineElement.animate(
-      [{ transform: 'translateX(calc(1ch + var(--letter-spacing)))' }, { transform: 'translateX(0)' }],
-      { duration: SLIDE_DURATION_MS, easing: 'ease-out' },
-    );
+  const isSliding = (): boolean => settings.smoothMotion && isMoving();
+
+  // 進んだ幅だけ右にずらした位置から、元の位置へ動かす。文字が左へ流れて見える
+  const slide = (distance: string): void => {
+    if (!isSliding()) return;
+    lineElement.animate([{ transform: `translateX(${distance})` }, { transform: 'translateX(0)' }], {
+      duration: SLIDE_DURATION_MS,
+      easing: 'ease-out',
+    });
   };
+
+  // 読みを打つ単語は、1文字ではなく1語ずつ進む。漢字とかなは幅が1chではないので、打ち終えた単語の幅を測って使う
+  const slideDistance = (wordWidth: number | undefined): string =>
+    wordWidth === undefined ? `calc(${SLIDE_CHAR})` : `calc(${String(wordWidth)}px + ${SLIDE_CHAR})`;
 
   const shake = (): void => {
     if (!settings.shakeOnMiss || !isMoving()) return;
@@ -205,6 +270,9 @@ export function createTypingView(root: HTMLElement, initial: Settings): TypingVi
       const char = charFromKey(input.key, input.code, input.shiftKey);
       if (char === undefined) return false;
       const previous = session;
+      // 動かさないときは測らない。測ると、キーを押すたびにレイアウトの計算が走る
+      const wordWidth =
+        session.reading !== undefined && isSliding() ? cursorElement.getBoundingClientRect().width : undefined;
       session = press(session, char, rules);
       const isMiss = session.missCount > previous.missCount;
       playSound(isMiss);
@@ -212,7 +280,7 @@ export function createTypingView(root: HTMLElement, initial: Settings): TypingVi
       if (isMiss) {
         shake();
       } else if (session.done !== previous.done) {
-        slide();
+        slide(slideDistance(wordWidth));
       }
       return true;
     },

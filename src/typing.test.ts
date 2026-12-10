@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
-import { charFromKey, createSession, plainRules, press, resetCounts, type Rules, stats, visibleAhead } from './typing';
+import {
+  charFromKey,
+  createSession,
+  firstWord,
+  plainRules,
+  press,
+  resetCounts,
+  type Rules,
+  stats,
+  visibleAhead,
+} from './typing';
 
 const WORDS = ['alpha', 'beta', 'gamma'];
 
@@ -51,6 +61,32 @@ describe('createSession', () => {
     const words = createSession(plainRules(WORDS), alwaysFirst).ahead.trim().split(' ');
 
     const repeated = words.filter((word, index) => word === words[index - 1]);
+    expect(repeated).toEqual([]);
+  });
+
+  it('打ったばかりの単語を、少し後にも並べない', () => {
+    // 6語のリストでは、直前の3語と重ならない。乱数が常に同じ値でも、同じ単語が1語おきに出ないことを見る
+    const alwaysFirst = () => 0;
+    const list = ['one', 'two', 'three', 'four', 'five', 'six'];
+    const words = createSession(plainRules(list), alwaysFirst).ahead.trim().split(' ');
+
+    const repeated = words.filter((word, index) => words.slice(Math.max(0, index - 3), index).includes(word));
+    expect(repeated).toEqual([]);
+  });
+
+  it('打ち進めて足された単語も、打ったばかりの単語と重ならない', () => {
+    const list = ['one', 'two', 'three', 'four', 'five', 'six'];
+    const rules = plainRules(list);
+    const alwaysFirst = () => 0;
+    let session = createSession(rules, alwaysFirst);
+    let typed = '';
+    for (let count = 0; count < 200; count += 1) {
+      typed += session.ahead.charAt(0);
+      session = press(session, session.ahead.charAt(0), rules, alwaysFirst);
+    }
+    const words = `${typed}${session.ahead}`.trim().split(' ');
+
+    const repeated = words.filter((word, index) => words.slice(Math.max(0, index - 3), index).includes(word));
     expect(repeated).toEqual([]);
   });
 
@@ -338,5 +374,128 @@ describe('charFromKey', () => {
 
   it('日本語入力がオンのときにShiftを押した数字のキーは、何も返さない', () => {
     expect(charFromKey('Process', 'Digit7', true)).toBeUndefined();
+  });
+});
+
+describe('読みを打つ単語のリスト', () => {
+  const READINGS = new Map([
+    ['写真', 'しゃしん'],
+    ['学校', 'がっこう'],
+  ]);
+  const rules: Rules = { ...plainRules(['写真', '学校']), readings: READINGS };
+  // 乱数が常に0なので、写真、学校、写真の順に並ぶ
+  const alwaysFirst = () => 0;
+
+  const typeReading = (text: string, typingRules: Rules = rules) => {
+    let session = createSession(typingRules, alwaysFirst);
+    for (const char of text) {
+      session = press(session, char, typingRules, alwaysFirst);
+    }
+    return session;
+  };
+
+  it('最初の単語の読みを、打つ前の状態で持つ', () => {
+    const session = createSession(rules, alwaysFirst);
+
+    expect(session.ahead.startsWith('写真 学校 ')).toBe(true);
+    expect(session.reading?.kanaDone).toBe('');
+    expect(session.reading?.units.map((unit) => unit.kana)).toEqual(['しゃ', 'し', 'ん']);
+  });
+
+  it('区切りを打ち終えると、読みの打った部分が進む', () => {
+    const session = typeReading('sya');
+
+    expect(session.reading?.kanaDone).toBe('しゃ');
+    expect(session.reading?.romajiDone).toBe('sya');
+  });
+
+  it('区切りの途中では、読みの打った部分は進まない', () => {
+    const session = typeReading('sy');
+
+    expect(session.reading?.kanaDone).toBe('');
+    expect(session.reading?.romajiDone).toBe('sy');
+    expect(session.missed).toBe(false);
+  });
+
+  it('別の綴りでも打てる', () => {
+    const session = typeReading('shashi');
+
+    expect(session.reading?.kanaDone).toBe('しゃし');
+    expect(session.missCount).toBe(0);
+  });
+
+  it('どの綴りにも合わないキーは、進まずにミスになる', () => {
+    const session = typeReading('sq');
+
+    expect(session.reading?.romajiDone).toBe('s');
+    expect(session.missed).toBe(true);
+    expect(session.missCount).toBe(1);
+  });
+
+  it('読みを打っている間は、単語は打った部分に移らない', () => {
+    const session = typeReading('syasi');
+
+    expect(session.done).toBe('');
+    expect(session.ahead.startsWith('写真 ')).toBe(true);
+  });
+
+  it('読みを打ち終えると、スペースを打たずに次の単語へ進む', () => {
+    const session = typeReading('syasinn');
+
+    expect(session.done).toBe('写真 ');
+    expect(session.ahead.startsWith('学校 ')).toBe(true);
+    expect(session.reading?.units.map((unit) => unit.kana)).toEqual(['が', 'っこ', 'う']);
+    expect(session.wordCount).toBe(1);
+  });
+
+  it('スペースを打っても、ミスにならない', () => {
+    const session = typeReading('sya ');
+
+    expect(session.missCount).toBe(0);
+    expect(session.reading?.romajiDone).toBe('sya');
+  });
+
+  it('大文字で打っても、同じ綴りとして受ける', () => {
+    const session = typeReading('SYA');
+
+    expect(session.reading?.kanaDone).toBe('しゃ');
+  });
+
+  it('打ったキーの数を、正しく打った数に数える', () => {
+    const session = typeReading('syasinn');
+
+    expect(session.typedCount).toBe(7);
+  });
+
+  it('大文字・数字・記号を混ぜる設定でも、単語をそのまま並べる', () => {
+    const mixed: Rules = { ...rules, capitalRate: 1, numberRate: 1, symbolRate: 1 };
+
+    const session = createSession(mixed, alwaysFirst);
+
+    expect(session.ahead.startsWith('写真 学校 写真 ')).toBe(true);
+  });
+
+  it('ミスしても進む設定では、ガイドの綴りを1文字進めて、ミスに数える', () => {
+    const session = typeReading('sq', { ...rules, advancesOnMiss: true });
+
+    expect(session.reading?.romajiDone).toBe('sy');
+    expect(session.missCount).toBe(1);
+    expect(session.typedCount).toBe(1);
+  });
+
+  it('読みのない単語が並ぶときは例外を投げる', () => {
+    const broken: Rules = { ...plainRules(['不明']), readings: READINGS };
+
+    expect(() => createSession(broken, alwaysFirst)).toThrow();
+  });
+});
+
+describe('firstWord', () => {
+  it('最初のスペースまでを返す', () => {
+    expect(firstWord('写真 学校 ')).toBe('写真');
+  });
+
+  it('スペースがないときは、全部を返す', () => {
+    expect(firstWord('写真')).toBe('写真');
   });
 });
