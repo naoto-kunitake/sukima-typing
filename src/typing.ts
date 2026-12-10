@@ -1,3 +1,13 @@
+import { guideFrom, type Unit, unitsFromKana } from './romaji';
+
+// 打っている単語の読みの、打った部分と残り
+export type Reading = {
+  kanaDone: string;
+  romajiDone: string;
+  units: readonly Unit[];
+  typed: string;
+};
+
 export type Session = {
   done: string;
   ahead: string;
@@ -8,10 +18,14 @@ export type Session = {
   wordCount: number;
   // 最初の1打の時刻。まだ打っていないときはundefined
   startedAt: number | undefined;
+  // 読みを打つ単語のリストのときだけ持つ。このときaheadの先頭は、1文字ではなく単語が打つ位置になる
+  reading: Reading | undefined;
 };
 
 export type Rules = {
   words: readonly string[];
+  // 単語から読み (かな) への対応。あるときは、単語の文字ではなく、読みをローマ字で打つ
+  readings: ReadonlyMap<string, string> | undefined;
   // 混ぜる頻度。0から1。0のときは混ぜない
   capitalRate: number;
   numberRate: number;
@@ -55,7 +69,15 @@ const SYMBOL_CODES: Record<string, string> = {
 };
 
 export function plainRules(words: readonly string[]): Rules {
-  return { words, capitalRate: 0, numberRate: 0, symbolRate: 0, advancesOnMiss: false, skipsSpaces: false };
+  return {
+    words,
+    readings: undefined,
+    capitalRate: 0,
+    numberRate: 0,
+    symbolRate: 0,
+    advancesOnMiss: false,
+    skipsSpaces: false,
+  };
 }
 
 // 最近並べた単語として覚えておく数。リストの半分にする。
@@ -77,6 +99,8 @@ function pickWord(words: readonly string[], recent: readonly string[], random: R
 
 // 乱数は、頻度が0より大きい規則のぶんだけ引く。混ぜない規則が、単語の並びを変えないようにする
 function decorate(word: string, rules: Rules, random: Random): string {
+  // 読みを打つ単語に大文字や記号を足すと、読みと合わなくなる
+  if (rules.readings !== undefined) return word;
   let text = word;
   if (rules.capitalRate > 0 && random() < rules.capitalRate) {
     text = text.charAt(0).toUpperCase() + text.slice(1);
@@ -91,7 +115,7 @@ function fill(session: Session, rules: Rules, random: Random): Session {
   let { ahead, recentWords } = session;
   const limit = recentLimit(rules.words);
   while (ahead.length < AHEAD_MIN_LENGTH) {
-    if (rules.numberRate > 0 && random() < rules.numberRate) {
+    if (rules.readings === undefined && rules.numberRate > 0 && random() < rules.numberRate) {
       ahead += `${String(Math.floor(random() * NUMBER_MAX))} `;
     }
     const word = pickWord(rules.words, recentWords, random);
@@ -100,6 +124,21 @@ function fill(session: Session, rules: Rules, random: Random): Session {
     ahead += `${decorate(word, rules, random)} `;
   }
   return { ...session, ahead, recentWords };
+}
+
+export function firstWord(ahead: string): string {
+  const end = ahead.indexOf(' ');
+  return end === -1 ? ahead : ahead.slice(0, end);
+}
+
+function readingFor(ahead: string, rules: Rules): Reading | undefined {
+  if (rules.readings === undefined) return undefined;
+  const word = firstWord(ahead);
+  const kana = rules.readings.get(word);
+  if (kana === undefined) {
+    throw new Error(`no reading for ${word}`);
+  }
+  return { kanaDone: '', romajiDone: '', units: unitsFromKana(kana), typed: '' };
 }
 
 export function createSession(rules: Rules, random: Random = Math.random): Session {
@@ -112,13 +151,64 @@ export function createSession(rules: Rules, random: Random = Math.random): Sessi
     missCount: 0,
     wordCount: 0,
     startedAt: undefined,
+    reading: undefined,
   };
-  return fill(empty, rules, random);
+  const filled = fill(empty, rules, random);
+  return { ...filled, reading: readingFor(filled.ahead, rules) };
 }
 
 // 並んだ単語はそのままにして、打数などの数え始めだけを戻す
 export function resetCounts(session: Session): Session {
   return { ...session, missed: false, typedCount: 0, missCount: 0, wordCount: 0, startedAt: undefined };
+}
+
+function pressReading(
+  session: Session,
+  reading: Reading,
+  key: string,
+  rules: Rules,
+  random: Random,
+  now: number,
+): Session {
+  // 日本語の単語の間にスペースは打たない。癖で打ったスペースをミスにしない
+  if (key === ' ') return session;
+  const [unit, ...rest] = reading.units;
+  if (unit === undefined) return session;
+  // Caps Lockがオンのままでも打てるようにする。綴りは小文字だけで持っている
+  const char = key.toLowerCase();
+  const startedAt = session.startedAt ?? now;
+  const isCorrect = unit.candidates.some((candidate) => candidate.startsWith(reading.typed + char));
+  if (!isCorrect && !rules.advancesOnMiss) {
+    return { ...session, missed: true, missCount: session.missCount + 1, startedAt };
+  }
+  const accepted = isCorrect ? char : guideFrom(reading.units, reading.typed).charAt(0);
+  const typed = reading.typed + accepted;
+  const romajiDone = reading.romajiDone + accepted;
+  const counted = {
+    ...session,
+    missed: !isCorrect,
+    typedCount: session.typedCount + (isCorrect ? 1 : 0),
+    missCount: session.missCount + (isCorrect ? 0 : 1),
+    startedAt,
+  };
+  if (!unit.candidates.includes(typed)) {
+    return { ...counted, reading: { ...reading, romajiDone, typed } };
+  }
+  if (rest.length > 0) {
+    return { ...counted, reading: { kanaDone: reading.kanaDone + unit.kana, romajiDone, units: rest, typed: '' } };
+  }
+  const word = firstWord(session.ahead);
+  const next = fill(
+    {
+      ...counted,
+      done: `${session.done}${word} `.slice(-DONE_MAX_LENGTH),
+      ahead: session.ahead.slice(word.length + 1),
+      wordCount: session.wordCount + 1,
+    },
+    rules,
+    random,
+  );
+  return { ...next, reading: readingFor(next.ahead, rules) };
 }
 
 export function press(
@@ -128,6 +218,7 @@ export function press(
   random: Random = Math.random,
   now: number = Date.now(),
 ): Session {
+  if (session.reading !== undefined) return pressReading(session, session.reading, char, rules, random, now);
   // スペースを打たない設定では、癖で打ったスペースをミスにしない
   if (rules.skipsSpaces && char === ' ') return session;
   const startedAt = session.startedAt ?? now;

@@ -1,7 +1,7 @@
 import type { Language, Settings } from './settings-model';
 import { playKeySound, playMissSound } from './sound';
 import { charFromKey, createSession, press, resetCounts, type Rules, type Stats, stats, visibleAhead } from './typing';
-import { selectWords } from './words';
+import { readingsOf, selectWords } from './words';
 
 type KeyInput = {
   key: string;
@@ -79,6 +79,7 @@ function find(root: HTMLElement, selector: string): HTMLElement {
 function rulesFrom(settings: Settings): Rules {
   return {
     words: selectWords(settings.wordList, settings.wordLength),
+    readings: readingsOf(settings.wordList),
     capitalRate: MIX_RATES[settings.capitalMix],
     numberRate: MIX_RATES[settings.numberMix],
     symbolRate: MIX_RATES[settings.symbolMix],
