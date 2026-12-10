@@ -118,10 +118,12 @@ body.typing {
   background: var(--color-text);
 }
 
-/* ミスは、色に加えて、下線を破線にして示す */
 .typing .cursor.missed {
   color: var(--color-miss);
-  border-bottom: var(--cursor-line-width) dashed var(--color-miss);
+}
+
+.typing[data-cursor='underline'] .cursor.missed {
+  border-bottom-color: var(--color-miss);
 }
 
 .typing[data-cursor='box'] .cursor.missed {
@@ -131,7 +133,6 @@ body.typing {
 .typing[data-cursor='block'] .cursor.missed {
   color: var(--color-background);
   background: var(--color-miss);
-  border-bottom-color: var(--color-background);
 }
 
 .typing[data-stats='top'] .stats {
