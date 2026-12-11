@@ -274,6 +274,18 @@ export function visibleAhead(ahead: string, wordLimit: number): string {
   return ahead.slice(0, end);
 }
 
+// 打った部分のうち、末尾からwordLimit語ぶんだけを返す。打っている途中の単語も1語に数える
+export function visibleDone(done: string, wordLimit: number): string {
+  let start = done.length;
+  for (let count = 0; count < wordLimit; count += 1) {
+    // 先頭まで来たら探さない。lastIndexOfは負の位置を0として扱うので、先頭のスペースをもう一度見つける
+    if (start <= 0) return done;
+    start = done.lastIndexOf(' ', start - 1);
+    if (start === -1) return done;
+  }
+  return done.slice(start + 1);
+}
+
 // 日本語入力がオンのとき、keyは文字ではなく"Process"になる。そのときは物理キーの位置 (code) から文字を決める
 export function charFromKey(key: string, code: string, shiftKey = false): string | undefined {
   if (key.length === 1) return key;

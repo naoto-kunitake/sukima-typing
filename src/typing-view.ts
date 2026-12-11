@@ -11,6 +11,7 @@ import {
   type Stats,
   stats,
   visibleAhead,
+  visibleDone,
 } from './typing';
 import { readingsOf, selectWords } from './words';
 
@@ -159,6 +160,11 @@ export function createTypingView(root: HTMLElement, initial: Settings): TypingVi
     return limit === undefined ? session.ahead : visibleAhead(session.ahead, limit);
   };
 
+  const doneText = (): string => {
+    const limit = VISIBLE_WORD_LIMITS[settings.visibleWords];
+    return limit === undefined ? session.done : visibleDone(session.done, limit);
+  };
+
   const renderStats = (): void => {
     statsElement.textContent = statsText();
   };
@@ -207,7 +213,7 @@ export function createTypingView(root: HTMLElement, initial: Settings): TypingVi
     root.dataset.done = settings.doneStyle;
     root.dataset.stats = settings.statsPosition;
     const ahead = aheadText();
-    doneElement.textContent = session.done;
+    doneElement.textContent = doneText();
     const cursor = session.reading === undefined ? ahead.charAt(0) : firstWord(ahead);
     cursorTextElement.textContent = cursor;
     aheadElement.textContent = ahead.slice(cursor.length);
