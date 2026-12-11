@@ -10,6 +10,7 @@ import {
   type Rules,
   stats,
   visibleAhead,
+  visibleDone,
 } from './typing';
 
 const WORDS = ['alpha', 'beta', 'gamma'];
@@ -253,6 +254,28 @@ describe('visibleAhead', () => {
 
   it('語数が足りないときは、全部を返す', () => {
     expect(visibleAhead('pha beta ', 5)).toBe('pha beta ');
+  });
+});
+
+describe('visibleDone', () => {
+  it('打っている途中の単語を含めて、指定した語数までを返す', () => {
+    expect(visibleDone('alpha beta gamma del', 2)).toBe('gamma del');
+  });
+
+  it('1語なら、打っている途中の単語だけを返す', () => {
+    expect(visibleDone('alpha beta ga', 1)).toBe('ga');
+  });
+
+  it('単語を打ち終えてスペースを打つ前は、打ち終えた単語を返す', () => {
+    expect(visibleDone('alpha beta', 1)).toBe('beta');
+  });
+
+  it('次の単語をまだ打っていないとき、1語なら何も返さない', () => {
+    expect(visibleDone('alpha beta ', 1)).toBe('');
+  });
+
+  it('語数が足りないときは、全部を返す', () => {
+    expect(visibleDone(' beta ga', 5)).toBe(' beta ga');
   });
 });
 
