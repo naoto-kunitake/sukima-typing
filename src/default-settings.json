@@ -43,6 +43,5 @@
   "showWords": false,
   "statsPosition": "bottom",
   "showTrayIcon": true,
-  "showDockIcon": false,
-  "launchAtLogin": false
+  "showDockIcon": false
 }

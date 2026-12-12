@@ -180,7 +180,6 @@ pub struct Settings {
 
     pub show_tray_icon: bool,
     pub show_dock_icon: bool,
-    pub launch_at_login: bool,
 }
 
 impl Default for Settings {
@@ -231,7 +230,6 @@ impl Default for Settings {
             stats_position: StatsPosition::Bottom,
             show_tray_icon: true,
             show_dock_icon: false,
-            launch_at_login: false,
         }
     }
 }

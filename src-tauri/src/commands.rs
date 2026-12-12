@@ -2,7 +2,7 @@ use tauri::Manager;
 use tauri_plugin_global_shortcut::GlobalShortcutExt;
 
 use crate::settings::Settings;
-use crate::{AppState, apply_login_item, current_settings, store_settings, system, tray, window};
+use crate::{AppState, current_settings, store_settings, system, tray, window};
 
 /// 画面側が、この値を見て利用者の言語の知らせに置き換える
 const SHORTCUT_UNAVAILABLE: &str = "shortcut-unavailable";
@@ -96,24 +96,13 @@ pub fn update_settings(app: tauri::AppHandle, settings: Settings) -> Result<Sett
         tray::apply_shortcut(&app, &next);
     }
 
-    let is_login_item_changed = next.launch_at_login != previous.launch_at_login;
-    // 定義を置けたときだけ保存する。置けないのに、設定だけがオンになることを避ける
-    let saved = if is_login_item_changed {
-        apply_login_item(&app, &next)
-    } else {
-        Ok(())
-    }
-    .and_then(|()| store_settings(&app, &next));
-    if let Err(error) = saved {
-        // 保存できなかったのに、登録や定義だけが新しいまま残ると、画面に出ている設定と動きが食い違う
+    if let Err(error) = store_settings(&app, &next) {
+        // 保存できなかったのに、登録だけが新しいまま残ると、画面に出ている設定と動きが食い違う
         if next.shortcut != previous.shortcut {
             let shortcuts = app.global_shortcut();
             let _ = shortcuts.unregister(next.shortcut.as_str());
             let _ = shortcuts.register(previous.shortcut.as_str());
             tray::apply_shortcut(&app, &previous);
-        }
-        if is_login_item_changed {
-            let _ = apply_login_item(&app, &previous);
         }
         return Err(error);
     }
