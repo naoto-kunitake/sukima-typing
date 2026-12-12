@@ -48,7 +48,6 @@ export const TOGGLE_KEYS = [
   'showWords',
   'showTrayIcon',
   'showDockIcon',
-  'launchAtLogin',
 ] as const;
 
 export const NUMBER_KEYS = ['soundVolume', 'windowWidth', 'windowHeight'] as const;
@@ -116,7 +115,6 @@ export const DEFAULT_SETTINGS: Settings = {
   statsPosition: 'bottom',
   showTrayIcon: true,
   showDockIcon: false,
-  launchAtLogin: false,
 };
 
 export function isChoiceKey(value: string | undefined): value is ChoiceKey {
